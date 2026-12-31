@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2F6B55" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Rhythm 2027" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="icon" href="icon-192.png" />
+  <title>2027 Personal Rhythm & Habit Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Smooth custom checkbox animations */
+    .habit-checkbox input:checked + .check-box {
+      background-color: #2F6B55;
+      border-color: #2F6B55;
+      transform: scale(1.03);
+    }
+    .habit-checkbox input:checked + .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .milestone-checkbox input:checked + .check-box {
+      background-color: #B4532A;
+      border-color: #B4532A;
+      transform: scale(1.03);
+    }
+    .milestone-checkbox input:checked + .check-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .check-box {
+      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .check-box svg {
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    /* View fade transition */
+    .view-panel {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3EFE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CAB0;
+      border-radius: 9999px;
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #2F6B55;
+    }
+    /* Mobile PWA safe-area & standalone polish */
+    body {
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 0;
+      }
+    }
+    .mobile-bottom-nav {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .tap-target {
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+  </style>
+  <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.inset-0{inset:0}.inset-x-0{left:0;right:0}.bottom-0{bottom:0}.bottom-20{bottom:5rem}.right-5{right:1.25rem}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:.125rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-2\.5{margin-bottom:.625rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-10{margin-top:2.5rem}.mt-2{margin-top:.5rem}.mt-2\.5{margin-top:.625rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-auto{height:auto}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-1\.5{width:.375rem}.w-16{width:4rem}.w-2{width:.5rem}.w-20{width:5rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.min-w-\[160px\]{min-width:160px}.min-w-\[180px\]{min-width:180px}.min-w-\[200px\]{min-width:200px}.min-w-\[600px\]{min-width:600px}.max-w-4xl{max-width:56rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.flex-shrink-0,.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-not-allowed{cursor:not-allowed}.cursor-pointer{cursor:pointer}.resize-y{resize:vertical}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-3\.5{gap:.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-cream-100>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(243 239 230/var(--tw-divide-opacity,1))}.self-start{align-self:flex-start}.self-center{align-self:center}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-cream-100{--tw-border-opacity:1;border-color:rgb(243 239 230/var(--tw-border-opacity,1))}.border-cream-200{--tw-border-opacity:1;border-color:rgb(232 223 204/var(--tw-border-opacity,1))}.border-cream-200\/70{border-color:hsla(41,38%,85%,.7)}.border-cream-200\/80{border-color:hsla(41,38%,85%,.8)}.border-cream-300{--tw-border-opacity:1;border-color:rgb(214 202 176/var(--tw-border-opacity,1))}.border-sage-200{--tw-border-opacity:1;border-color:rgb(189 214 203/var(--tw-border-opacity,1))}.border-sage-500{--tw-border-opacity:1;border-color:rgb(47 107 85/var(--tw-border-opacity,1))}.border-sage-600{--tw-border-opacity:1;border-color:rgb(40 92 73/var(--tw-border-opacity,1))}.border-terracotta-100{--tw-border-opacity:1;border-color:rgb(246 223 212/var(--tw-border-opacity,1))}.border-terracotta-200{--tw-border-opacity:1;border-color:rgb(235 192 171/var(--tw-border-opacity,1))}.border-terracotta-200\/60{border-color:hsla(20,62%,80%,.6)}.border-terracotta-200\/70{border-color:hsla(20,62%,80%,.7)}.border-terracotta-200\/80{border-color:hsla(20,62%,80%,.8)}.border-terracotta-200\/90{border-color:hsla(20,62%,80%,.9)}.border-transparent{border-color:transparent}.bg-cream-100{--tw-bg-opacity:1;background-color:rgb(243 239 230/var(--tw-bg-opacity,1))}.bg-cream-100\/60{background-color:hsla(41,44%,92%,.6)}.bg-cream-300{--tw-bg-opacity:1;background-color:rgb(214 202 176/var(--tw-bg-opacity,1))}.bg-cream-50{--tw-bg-opacity:1;background-color:rgb(251 248 242/var(--tw-bg-opacity,1))}.bg-cream-50\/40{background-color:hsla(40,60%,96%,.4)}.bg-cream-50\/70{background-color:hsla(40,60%,96%,.7)}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38/var(--tw-bg-opacity,1))}.bg-sage-50{--tw-bg-opacity:1;background-color:rgb(238 245 241/var(--tw-bg-opacity,1))}.bg-sage-50\/40{background-color:rgba(238,244,241,.4)}.bg-sage-50\/70{background-color:rgba(238,244,241,.7)}.bg-sage-500{--tw-bg-opacity:1;background-color:rgb(47 107 85/var(--tw-bg-opacity,1))}.bg-sage-600{--tw-bg-opacity:1;background-color:rgb(40 92 73/var(--tw-bg-opacity,1))}.bg-slateink-400{--tw-bg-opacity:1;background-color:rgb(111 124 115/var(--tw-bg-opacity,1))}.bg-slateink-900{--tw-bg-opacity:1;background-color:rgb(31 42 36/var(--tw-bg-opacity,1))}.bg-slateink-900\/40{background-color:rgba(31,42,36,.4)}.bg-terracotta-100\/40{background-color:hsla(19,65%,90%,.4)}.bg-terracotta-50{--tw-bg-opacity:1;background-color:rgb(251 241 236/var(--tw-bg-opacity,1))}.bg-terracotta-50\/40{background-color:hsla(20,65%,95%,.4)}.bg-terracotta-50\/50{background-color:hsla(20,65%,95%,.5)}.bg-terracotta-50\/60{background-color:hsla(20,65%,95%,.6)}.bg-terracotta-500{--tw-bg-opacity:1;background-color:rgb(180 83 42/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/95{background-color:hsla(0,0%,100%,.95)}.p-1{padding:.25rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pl-8{padding-left:2rem}.pt-1\.5{padding-top:.375rem}.pt-3\.5{padding-top:.875rem}.pt-5{padding-top:1.25rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-sans{font-family:Inter,system-ui,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-red-600\/80{color:rgba(220,38,38,.8)}.text-sage-600{--tw-text-opacity:1;color:rgb(40 92 73/var(--tw-text-opacity,1))}.text-sage-700{--tw-text-opacity:1;color:rgb(31 74 58/var(--tw-text-opacity,1))}.text-slateink-400{--tw-text-opacity:1;color:rgb(111 124 115/var(--tw-text-opacity,1))}.text-slateink-400\/50{color:hsla(138,6%,46%,.5)}.text-slateink-500{--tw-text-opacity:1;color:rgb(90 103 95/var(--tw-text-opacity,1))}.text-slateink-600{--tw-text-opacity:1;color:rgb(72 86 77/var(--tw-text-opacity,1))}.text-slateink-700{--tw-text-opacity:1;color:rgb(54 68 60/var(--tw-text-opacity,1))}.text-slateink-900{--tw-text-opacity:1;color:rgb(31 42 36/var(--tw-text-opacity,1))}.text-terracotta-600{--tw-text-opacity:1;color:rgb(152 68 34/var(--tw-text-opacity,1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.line-through{text-decoration-line:line-through}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-45{opacity:.45}.opacity-50{opacity:.5}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-\[2px\]{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-150,.transition-colors{transition-duration:.15s}.duration-200{transition-duration:.2s}.duration-300{transition-duration:.3s}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.selection\:bg-sage-100 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(221 235 228/var(--tw-bg-opacity,1))}.selection\:bg-sage-100 ::selection{--tw-bg-opacity:1;background-color:rgb(221 235 228/var(--tw-bg-opacity,1))}.selection\:text-sage-700 ::-moz-selection{--tw-text-opacity:1;color:rgb(31 74 58/var(--tw-text-opacity,1))}.selection\:text-sage-700 ::selection{--tw-text-opacity:1;color:rgb(31 74 58/var(--tw-text-opacity,1))}.selection\:bg-sage-100::-moz-selection{--tw-bg-opacity:1;background-color:rgb(221 235 228/var(--tw-bg-opacity,1))}.selection\:bg-sage-100::selection{--tw-bg-opacity:1;background-color:rgb(221 235 228/var(--tw-bg-opacity,1))}.selection\:text-sage-700::-moz-selection{--tw-text-opacity:1;color:rgb(31 74 58/var(--tw-text-opacity,1))}.selection\:text-sage-700::selection{--tw-text-opacity:1;color:rgb(31 74 58/var(--tw-text-opacity,1))}.placeholder\:text-slateink-400::-moz-placeholder{--tw-text-opacity:1;color:rgb(111 124 115/var(--tw-text-opacity,1))}.placeholder\:text-slateink-400::placeholder{--tw-text-opacity:1;color:rgb(111 124 115/var(--tw-text-opacity,1))}.hover\:border-cream-200:hover{--tw-border-opacity:1;border-color:rgb(232 223 204/var(--tw-border-opacity,1))}.hover\:border-cream-300:hover{--tw-border-opacity:1;border-color:rgb(214 202 176/var(--tw-border-opacity,1))}.hover\:border-terracotta-100:hover{--tw-border-opacity:1;border-color:rgb(246 223 212/var(--tw-border-opacity,1))}.hover\:bg-cream-100:hover{--tw-bg-opacity:1;background-color:rgb(243 239 230/var(--tw-bg-opacity,1))}.hover\:bg-cream-200:hover{--tw-bg-opacity:1;background-color:rgb(232 223 204/var(--tw-bg-opacity,1))}.hover\:bg-cream-50:hover{--tw-bg-opacity:1;background-color:rgb(251 248 242/var(--tw-bg-opacity,1))}.hover\:bg-cream-50\/60:hover{background-color:hsla(40,60%,96%,.6)}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242/var(--tw-bg-opacity,1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28/var(--tw-bg-opacity,1))}.hover\:bg-sage-100:hover{--tw-bg-opacity:1;background-color:rgb(221 235 228/var(--tw-bg-opacity,1))}.hover\:bg-sage-700:hover{--tw-bg-opacity:1;background-color:rgb(31 74 58/var(--tw-bg-opacity,1))}.hover\:bg-terracotta-100\/60:hover{background-color:hsla(19,65%,90%,.6)}.hover\:bg-terracotta-50\/40:hover{background-color:hsla(20,65%,95%,.4)}.hover\:bg-terracotta-50\/70:hover{background-color:hsla(20,65%,95%,.7)}.hover\:text-red-700:hover{--tw-text-opacity:1;color:rgb(185 28 28/var(--tw-text-opacity,1))}.hover\:text-slateink-900:hover{--tw-text-opacity:1;color:rgb(31 42 36/var(--tw-text-opacity,1))}.focus\:border-sage-500:focus{--tw-border-opacity:1;border-color:rgb(47 107 85/var(--tw-border-opacity,1))}.focus\:border-terracotta-500:focus{--tw-border-opacity:1;border-color:rgb(180 83 42/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-sage-500\/30:focus{--tw-ring-color:rgba(47,93,80,.3)}.focus\:ring-terracotta-500\/25:focus{--tw-ring-color:rgba(180,83,42,.25)}@media (min-width:640px){.sm\:mb-8{margin-bottom:2rem}.sm\:w-auto{width:auto}.sm\:flex-none{flex:none}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:gap-3{gap:.75rem}.sm\:gap-4{gap:1rem}.sm\:space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.sm\:self-auto{align-self:auto}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-10{padding-top:2.5rem;padding-bottom:2.5rem}.sm\:text-left{text-align:left}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:bottom-5{bottom:1.25rem}.md\:flex{display:flex}.md\:hidden{display:none}}@media (min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
+  <style>
+    body { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+    .mobile-bottom-nav { background: #FBF8F2 !important; border-top: 1px solid #E8DFCC !important; }
+    .mobile-bottom-nav .nav-tab { background: #DDEBE4; color: #1F4A3A; }
+    .mobile-bottom-nav .nav-tab[aria-selected="true"] { background: #2F6B55; color: #fff; }
+    #toast { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  </style>
+  <style>
+    #greet-row { display:flex; align-items:center; gap:14px; }
+    #avatar { width:56px; height:56px; border-radius:50%; background:#2F6B55; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:600; overflow:hidden; flex:none; }
+    #greeting { font-size:1.6rem; font-weight:700; color:#2F6B55; line-height:1.2; }
+    #settings-btn { margin-left:auto; padding:10px; color:#285C49; }
+    #home-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+    .hcard { background:#fff; border-radius:16px; padding:18px; box-shadow:0 1px 4px rgba(60,60,40,.07); min-width:0; }
+    #view-settings .hcard { margin-bottom:16px; }
+    .hcard h3 { font-weight:600; margin-bottom:10px; }
+    .hcard h4 { font-size:14px; margin:12px 0 6px; }
+    .hcard svg { width:100%; height:auto; display:block; }
+    .hcard svg text { font-size:10px; fill:#4A4F47; }
+    .hcard svg text.big { font-size:28px; font-weight:700; fill:#2F6B55; }
+    #h-gauge svg { max-width:240px; margin:auto; }
+    .bars { display:flex; gap:8px; height:90px; }
+    .bars div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+    .bars span { width:100%; background:#A89070; border-radius:4px; }
+    .bars small { font-size:10px; margin-top:4px; }
+    .food { display:flex; align-items:center; gap:18px; font-size:13px; }
+    .donut { width:110px; height:110px; border-radius:50%; flex:none; -webkit-mask:radial-gradient(circle,transparent 30px,#000 31px); mask:radial-gradient(circle,transparent 30px,#000 31px); }
+    .food i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+    .glasses { display:flex; justify-content:space-between; gap:8px; margin:8px 0 16px; }
+    .glasses span { width:34px; height:48px; border:2px solid #BDD6CB; border-radius:3px 3px 8px 8px; }
+    .glasses span.full { border-color:#2F6B55; background:linear-gradient(transparent 20%,#2F6B55 20%); }
+    .meter { height:12px; background:#BDD6CB; border-radius:99px; overflow:hidden; }
+    .meter div { height:100%; background:#2F6B55; }
+    .split { display:flex; justify-content:space-between; font-size:13px; margin-top:6px; }
+    .stack { display:flex; flex-direction:column; gap:10px; align-items:flex-start; font-size:14px; }
+    .stack label { display:flex; flex-direction:column; gap:4px; width:100%; max-width:320px; }
+    .stack input, .stack select { border:1px solid #DDD8C8; border-radius:10px; padding:9px 12px; background:#FBFAF5; width:100%; max-width:320px; }
+    .btn { background:#285C49; color:#fff; border-radius:10px; padding:10px 18px; font-size:14px; font-weight:600; min-height:44px; }
+    .btn.quiet { background:#EDEAE0; color:#3F473C; }
+    .muted { color:#5A6056; font-size:14px; margin-bottom:10px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .chips span { background:#BDD6CB; border-radius:99px; padding:4px 10px; font-size:12px; }
+    .owner-ask { position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; padding:16px; }
+    @media (min-width:700px) { #home-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } .h-today { grid-column:span 2; grid-row:span 2; } .h-week,.hcard.h-wide { grid-column:span 2; } #home-grid > .hcard:not(.h-today):not(.h-week):not(.h-wide) { grid-column:span 2; } }
+    @media (min-width:1000px) {
+      .h-today { grid-column:span 1 !important; grid-row:span 2; } .h-week { grid-column:span 3 !important; } #home-grid > :nth-child(3) { grid-column:span 2 !important; } #home-grid > :nth-child(4) { grid-column:span 1 !important; } .hcard.h-wide { grid-column:span 4 !important; }
+      body { padding-bottom:0 !important; padding-left:100px; }
+      .mobile-bottom-nav { top:0; right:auto !important; width:100px; background:#fff !important; border-top:0 !important; display:flex; align-items:center; }
+      .mobile-bottom-nav > div { display:flex !important; flex-direction:column; width:100%; }
+      .mobile-bottom-nav .nav-tab { background:transparent; min-height:64px; }
+      #toast { bottom:20px; }
+    }
+  </style>
+  <style>
+    h1,h2,h3,#greeting { font-family: Georgia,'Times New Roman',serif; }
+    #greet-row { position:relative; isolation:isolate; padding:20px 16px 46px; border-radius:24px; background:#E7F1EF; overflow:hidden; align-items:flex-start; }
+    #greet-row .hills { position:absolute; left:0; bottom:0; width:100%; height:44px; z-index:-1; }
+    #greet-row.compact { padding:12px 16px; } #greet-row.compact .hills, #greet-row.compact .motto { display:none; }
+    #greeting { color:#1F3D31; } .motto { font-size:13px; color:#3F5A4F; }
+    #settings-btn { background:#fff; border-radius:50%; }
+    #h-focus { display:flex; flex-direction:column; gap:6px; width:100%; text-align:left; background:#2F5C49; color:#fff; border-radius:22px; padding:20px; }
+    #h-focus strong { font-size:1.25rem; font-family:Georgia,serif; } #h-focus small, #h-focus span { font-size:13px; opacity:.9; }
+    #h-focus i { display:block; height:6px; background:rgba(255,255,255,.25); border-radius:9px; overflow:hidden; } #h-focus b { display:block; height:100%; background:#fff; }
+    #h-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0; }
+    .tile { text-align:left; border-radius:18px; padding:14px; display:flex; flex-direction:column; } .tile span { font-size:12px; } .tile strong { font-size:1.2rem; }
+    .tile.water { background:#E1EFF7; } .tile.sleep { background:#ECE8F7; } .tile.steps { background:#E4F1E9; } .tile.bible { background:#F6EFDF; }
+    #h-cards { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+    @media (min-width:700px) { #h-cards { grid-template-columns:repeat(2,minmax(0,1fr)); } #h-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+    .track { --c:#2E6F95; --t:#E1EFF7; background:#fff; border-radius:24px; padding:20px; box-shadow:0 2px 10px rgba(40,60,50,.07); text-align:center; scroll-margin:12px; min-width:0; }
+    .track.sleep { --c:#4F4785; --t:#ECE8F7; }
+    .track h3 { text-align:left; font-size:1.2rem; color:var(--c); }
+    .ring { width:170px; margin:8px auto; display:block; } .ring circle { fill:none; stroke-width:13; } .ring .back { stroke:var(--t); }
+    .ring .fill { stroke:var(--c); stroke-linecap:round; animation:draw .7s ease-out; }
+    .ring text { text-anchor:middle; font-size:13px; fill:#44504A; } .ring text.big { font-size:27px; font-weight:700; fill:var(--c); }
+    @keyframes draw { from { stroke-dasharray:0 100; } }
+    .cheer { font-size:13px; margin:4px 0 12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .row button[data-water], .row button[data-open] { flex:1; min-height:44px; border-radius:14px; background:#E1EFF7; font-size:13px; font-weight:600; color:#1D4E6B; }
+    .undo { font-size:12px; text-decoration:underline; min-height:32px; margin-top:4px; }
+    .wide { width:100%; min-height:46px; border-radius:99px; background:var(--c); color:#fff; font-weight:600; }
+    .chart { position:relative; display:flex; gap:8px; align-items:flex-end; height:134px; margin-top:10px; }
+    .chart div { flex:1; display:flex; flex-direction:column; align-items:center; } .chart span { width:100%; max-width:30px; background:var(--c); border-radius:6px; } .chart small { font-size:10px; height:18px; line-height:18px; }
+    .chart em { position:absolute; left:0; right:0; border-bottom:1px dashed var(--c); font-size:10px; font-style:normal; text-align:right; height:14px; line-height:14px; } 
+    .line { width:100%; margin-top:14px; } .line text { font-size:10px; fill:#44504A; } .line polyline { fill:none; stroke:var(--c); stroke-width:2.5; } .line circle { fill:var(--c); } .line .goal { stroke:var(--c); stroke-dasharray:4 4; opacity:.5; }
+    .hcard.us { background:linear-gradient(160deg,#FCE6DC,#fff 60%); margin-bottom:14px; border-radius:24px; }
+    #progress-switch { display:flex; gap:4px; background:#F3EFE6; padding:4px; border-radius:99px; margin-bottom:14px; } #progress-switch.hidden { display:none; }
+    #progress-switch button { flex:1; min-height:40px; border-radius:99px; font-size:13px; font-weight:600; } #progress-switch button[aria-pressed="true"] { background:#fff; color:#1F4A3A; }
+    .mobile-bottom-nav .nav-tab { background:transparent !important; color:#5B655F !important; position:relative; }
+    .mobile-bottom-nav .nav-tab[aria-selected="true"] { background:#DDEBE4 !important; color:#1F4A3A !important; }
+    .nav-tab.alert::after { content:''; position:absolute; top:6px; right:22%; width:9px; height:9px; border-radius:50%; background:#C4572F; }
+    #add-btn { width:52px; height:52px; margin:auto; border-radius:50%; background:#2F5C49; color:#fff; font-size:28px; line-height:1; }
+    dialog { border:0; border-radius:24px; padding:22px; width:min(92vw,380px); } dialog::backdrop { background:rgba(20,35,28,.45); }
+    #sheet p { font-size:13px; margin:10px 0 6px; } #sheet .row + .row, #sheet form { margin-top:12px; }
+    @media (prefers-reduced-motion:reduce) { .ring .fill { animation:none; } }
+  </style>
+  <style>
+    .hicon { flex:none; width:40px; height:40px; border-radius:12px; background:#E6F0EA; color:#4A7560; display:flex; align-items:center; justify-content:center; }
+    .hicon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .hicon.clay { background:#F8E9E3; color:#B4694C; }
+    .has-icon { align-items:center !important; } .has-icon > .check-box { order:3; margin:0 0 0 auto; }
+    #h-tiles .tile { background:#F6F2E8; } #h-tiles .tile.clay { background:#F9EEEA; }
+    .tile .hicon { background:transparent; width:28px; height:28px; justify-content:flex-start; margin-bottom:6px; } .tile.clay .hicon { background:transparent; }
+    .tile strong { font-size:15px !important; } .tile span:not(.hicon) { font-size:13px; color:#55605A; }
+  </style>
+  <style>
+    #auth-gate { position:fixed; inset:0; z-index:55; background:#FBF8F2; display:flex; align-items:center; justify-content:center; padding:20px; }
+    #auth-gate.hidden { display:none; }
+    #auth-gate .hcard { max-width:360px; width:100%; text-align:center; display:flex; flex-direction:column; align-items:center; gap:14px; font-size:14px; }
+    #auth-gate img { border-radius:16px; } #auth-gate h2 { font-size:1.3rem; font-weight:700; } #auth-error-msg { color:#A32D2D; } #auth-error-msg:empty { display:none; }
+  </style>
+</head>
+<body class="bg-cream-50 text-slateink-900 font-sans antialiased min-h-screen flex flex-col selection:bg-sage-100 selection:text-sage-700">
+  <div class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-10 flex-1 flex flex-col">
+    <!-- Top Header -->
+    <header class="mb-5 sm:mb-8 space-y-4">
+      <div id="greet-row">
+        <svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="315" cy="38" r="20" fill="#F6DFAE"/><path d="M0 95 70 62l50 24 75-48 70 46 55-28 80 34v30H0z" fill="#BFD6CF"/><path d="M0 105q90-34 180-6t220-12v33H0z" fill="#8FB5A6"/></svg>
+        <div id="avatar" aria-hidden="true"></div>
+        <div><h1 id="greeting"></h1><p id="header-current-date" class="text-sm text-slateink-700"></p><p class="motto">Small steps, faithful days.</p></div>
+        <button type="button" id="settings-btn" aria-label="Settings"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9 7 7m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-cream-100"><span id="sync-status-text">On this phone</span></span>
+        <span class="px-3 py-1 rounded-full bg-sage-50 text-sage-700"><span id="today-status-badge">Ready for today</span></span>
+        <button type="button" id="install-app-btn" class="hidden px-3 py-1 rounded-full bg-sage-600 text-white">Install App</button>
+      </div>
+      <div id="install-hint-banner" class="hidden rounded-2xl bg-sage-50 border border-sage-200 px-4 py-3 text-xs flex justify-between gap-3">
+        <p id="install-hint-text"></p><button type="button" id="dismiss-install-hint" class="px-2.5 py-1 rounded-lg bg-white">Got it</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Views -->
+    <main class="flex-1">
+      <div id="progress-switch" class="hidden" role="group" aria-label="Progress range">
+        <button type="button" data-go="weekly">Week</button><button type="button" data-go="monthly">Month</button><button type="button" data-go="health">Health</button>
+      </div>
+
+      <!-- ==================== DAILY VIEW ==================== -->
+            <section id="view-home" class="view-panel">
+        <button type="button" id="h-focus"></button>
+        <div id="h-tiles"></div>
+        <div id="h-cards"><div class="track water" id="h-water"></div><div class="track sleep" id="h-sleep"></div></div>
+      </section>
+
+      <section id="view-us" class="view-panel hidden">
+        <div class="hcard us"><h3>Us</h3><div id="partner-box" class="stack"></div></div>
+        <div class="hcard us hidden" id="h-partner"></div>
+      </section>
+
+      <section id="view-settings" class="view-panel hidden">
+        <div class="hcard"><h3>Account</h3><p id="account-note" class="muted"></p><button type="button" id="auth-btn" class="btn hidden">Sign in with Google</button></div>
+        <div class="hcard"><h3>My profile</h3>
+          <form id="profile-form" class="stack">
+            <label>Name <input id="p-name" maxlength="40" required></label>
+            <label>Daily water target (litres) <input id="p-water" type="number" min="1" max="6" step="0.5" required></label>
+            <label>Workout <select id="p-workout"><option value="gym">Gym</option><option value="home">Home workout</option></select></label>
+            <button class="btn">Save</button>
+          </form>
+        </div>
+        </section>
+
+      <section id="view-daily" class="view-panel hidden space-y-6">
+        <!-- Date Navigation Card -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <button id="prev-day-btn" class="p-2.5 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-200 text-slateink-700 transition-colors" aria-label="Previous Day">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="text-center sm:text-left min-w-[180px]">
+              <h2 id="selected-date-label" class="text-base sm:text-lg font-semibold text-slateink-900"></h2>
+              <p id="selected-date-sub" class="text-xs text-slateink-500"></p>
+            </div>
+            <button id="next-day-btn" class="p-2.5 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-200 text-slateink-700 transition-colors" aria-label="Next Day">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <button id="jump-today-btn" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateink-700 text-xs font-medium transition-colors self-center sm:self-auto">
+            Jump to Today
+          </button>
+        </div>
+
+        <!-- Daily Progress Bar -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-sm font-medium text-slateink-700">Daily Rhythm Progress</span>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cream-50 border border-cream-200 text-[11px] font-medium text-slateink-600 cursor-pointer hover:bg-cream-100 transition-colors">
+                <input type="checkbox" id="grace-day-toggle" class="rounded text-sage-600 focus:ring-sage-500/30" />
+                <span>Grace / Rest Day</span>
+              </label>
+              <span id="daily-progress-pct" class="text-sm font-semibold text-sage-600">0%</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
+            <div id="daily-progress-bar" class="h-full bg-sage-500 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+            <p id="daily-progress-msg" class="text-xs text-slateink-500">
+              Steady, faithful steps build lasting character.
+            </p>
+            <span id="daily-streak-chip" class="text-[11px] font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2.5 py-0.5 rounded-full">
+              Streak: 0d · Best: 0d
+            </span>
+          </div>
+          <!-- 1-Tap Energy / Mood Check-In -->
+          <div class="mt-4 pt-3.5 border-t border-cream-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slateink-700">Energy / Mood Check-In</span>
+            <div class="inline-flex items-center gap-1.5" role="group" aria-label="Daily energy rating 1 to 5">
+              <button type="button" data-energy="1" class="energy-pill w-8 h-8 rounded-lg border border-cream-200 bg-cream-50 text-xs font-semibold text-slateink-600 hover:bg-cream-100 transition-all">1</button>
+              <button type="button" data-energy="2" class="energy-pill w-8 h-8 rounded-lg border border-cream-200 bg-cream-50 text-xs font-semibold text-slateink-600 hover:bg-cream-100 transition-all">2</button>
+              <button type="button" data-energy="3" class="energy-pill w-8 h-8 rounded-lg border border-cream-200 bg-cream-50 text-xs font-semibold text-slateink-600 hover:bg-cream-100 transition-all">3</button>
+              <button type="button" data-energy="4" class="energy-pill w-8 h-8 rounded-lg border border-cream-200 bg-cream-50 text-xs font-semibold text-slateink-600 hover:bg-cream-100 transition-all">4</button>
+              <button type="button" data-energy="5" class="energy-pill w-8 h-8 rounded-lg border border-cream-200 bg-cream-50 text-xs font-semibold text-slateink-600 hover:bg-cream-100 transition-all">5</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Checklists -->
+        <div class="grid grid-cols-1 gap-5">
+          <!-- Category 1: Anchors to Continue -->
+          <div class="bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-sage-700">Anchors to Continue</h3>
+                <p class="text-xs text-slateink-500 mt-0.5">Protect the disciplines already working well</p>
+              </div>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 font-medium">Core</span>
+            </div>
+            <div class="space-y-3">
+              <label class="habit-checkbox flex items-start gap-3.5 p-3 rounded-xl hover:bg-cream-50 cursor-pointer transition-colors border border-transparent hover:border-cream-200">
+                <input type="checkbox" data-habit="bible" class="sr-only" />
+                <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="flex-1">
+                  <span class="habit-label block text-sm font-medium text-slateink-900">Bible Study &amp; Prayer</span>
+                  <span class="block text-xs text-slateink-500">Read slowly, pray quietly, and let it shape your day</span>
+                </div>
+              </label>
+
+              <label id="gym-habit-row" class="habit-checkbox flex items-start gap-3.5 p-3 rounded-xl hover:bg-cream-50 cursor-pointer transition-colors border border-transparent hover:border-cream-200">
+                <input type="checkbox" data-habit="gym" class="sr-only" />
+                <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="flex-1">
+                  <span id="gym-habit-label" class="habit-label block text-sm font-medium text-slateink-900">Gym Session</span>
+                  <span id="gym-habit-sub" class="block text-xs text-slateink-500">Show up and steward your physical strength</span>
+                </div>
+              </label>
+
+              <label class="habit-checkbox flex items-start gap-3.5 p-3 rounded-xl hover:bg-cream-50 cursor-pointer transition-colors border border-transparent hover:border-cream-200">
+                <input type="checkbox" data-habit="nightReading" class="sr-only" />
+                <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="flex-1">
+                  <span class="habit-label block text-sm font-medium text-slateink-900">10-Min Night Reading</span>
+                  <span class="block text-xs text-slateink-500">Read a few pages before bed to unwind</span>
+                </div>
+              </label>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl hover:bg-cream-50 transition-colors border border-transparent hover:border-cream-200">
+                <label class="habit-checkbox flex items-start gap-3.5 cursor-pointer flex-1 min-w-[180px]">
+                  <input type="checkbox" data-habit="bedBy1030" class="sr-only" />
+                  <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  </span>
+                  <div class="flex-1">
+                    <span class="habit-label block text-sm font-medium text-slateink-900">In Bed by 10:30 PM</span>
+                    <span class="block text-xs text-slateink-500">Enter actual bedtime to auto-check</span>
+                  </div>
+                </label>
+                <input type="time" id="bedtime-input" class="px-2.5 py-1.5 rounded-lg bg-cream-50 border border-cream-200 text-xs font-medium text-slateink-900 focus:outline-none focus:ring-2 focus:ring-sage-500/30" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 2: Food & Health -->
+          <div class="bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-sage-700">Food &amp; Health</h3>
+                <p class="text-xs text-slateink-500 mt-0.5">Strict 3-meal structure, hydration, sleep recovery, and daily steps</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="copy-yesterday-btn" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-cream-100 hover:bg-cream-200 text-slateink-700 border border-cream-200 transition-colors">
+                  Repeat Yesterday
+                </button>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 font-medium">Nutrition</span>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <!-- Strict 3-Meal Diet -->
+              <div class="p-3.5 rounded-xl bg-cream-50/70 border border-cream-200/80 space-y-3">
+                <label class="habit-checkbox flex items-start gap-3.5 cursor-pointer">
+                  <input type="checkbox" data-habit="mealsAll" class="sr-only" />
+                  <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  </span>
+                  <div class="flex-1">
+                    <span class="habit-label block text-sm font-medium text-slateink-900">Strict 3-Meal Diet (No Snacking)</span>
+                    <span class="block text-xs text-slateink-500">Eat only 3 structured meals</span>
+                  </div>
+                </label>
+                <div class="flex flex-wrap gap-2 pl-8">
+                  <button type="button" data-meal="breakfast" class="meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-white border-cream-200 text-slateink-500"><span class="meal-dot w-2 h-2 rounded-full bg-cream-300"></span>Breakfast</button>
+                  <button type="button" data-meal="lunch" class="meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-white border-cream-200 text-slateink-500"><span class="meal-dot w-2 h-2 rounded-full bg-cream-300"></span>Lunch</button>
+                  <button type="button" data-meal="dinner" class="meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-white border-cream-200 text-slateink-500"><span class="meal-dot w-2 h-2 rounded-full bg-cream-300"></span>Dinner</button>
+                </div>
+              </div>
+
+              <!-- Water with slider -->
+              <div class="p-3 rounded-xl bg-cream-50/40 border border-cream-200/70 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="habit-checkbox flex items-start gap-3.5 cursor-pointer flex-1">
+                    <input type="checkbox" data-habit="water" class="sr-only" />
+                    <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <div class="flex-1">
+                      <span id="water-habit-label" class="habit-label block text-sm font-medium text-slateink-900">Drink 3L Water</span>
+                      <span id="water-habit-sub" class="block text-xs text-slateink-500">Did I drink 3L water today?</span>
+                    </div>
+                  </label>
+                  <span id="water-value-badge" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full">0.0 L</span>
+                </div>
+                <div class="flex items-center gap-3 pl-8">
+                  <input type="range" id="water-slider" min="0" max="4" step="0.25" value="0" class="flex-1 h-1.5 rounded-lg cursor-pointer" />
+                  <input type="number" id="water-input" min="0" max="6" step="0.25" value="0" class="w-16 px-2 py-1 rounded-lg bg-white border border-cream-200 text-xs text-right font-medium" />
+                </div>
+              </div>
+
+              <!-- Sugar-Free Day -->
+              <label class="habit-checkbox flex items-start gap-3.5 p-3 rounded-xl bg-cream-50/40 border border-cream-200/70 cursor-pointer">
+                <input type="checkbox" data-habit="sugarFree" class="sr-only" />
+                <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="flex-1">
+                  <span class="habit-label block text-sm font-medium text-slateink-900">Sugar-Free Day (under 5g)</span>
+                  <span class="block text-xs text-slateink-500">Was it a sugar-free day, with under 5g of added sugar?</span>
+                </div>
+              </label>
+
+              <!-- Sleep Wind-Down -->
+              <div class="p-3 rounded-xl bg-cream-50/40 border border-cream-200/70 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="habit-checkbox flex items-start gap-3.5 cursor-pointer flex-1">
+                    <input type="checkbox" data-habit="sleepWindDown" class="sr-only" />
+                    <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <div class="flex-1">
+                      <span class="habit-label block text-sm font-medium text-slateink-900">Sleep Wind-Down (7–8 hrs)</span>
+                      <span class="block text-xs text-slateink-500">Slide to log actual hours slept</span>
+                    </div>
+                  </label>
+                  <span id="sleep-value-badge" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full">0.0 hrs</span>
+                </div>
+                <div class="flex items-center gap-3 pl-8">
+                  <input type="range" id="sleep-slider" min="0" max="10" step="0.5" value="0" class="flex-1 h-1.5 rounded-lg cursor-pointer" />
+                  <input type="number" id="sleep-input" min="0" max="14" step="0.5" value="0" class="w-16 px-2 py-1 rounded-lg bg-white border border-cream-200 text-xs text-right font-medium" />
+                </div>
+              </div>
+
+              <!-- Daily Walk / Steps -->
+              <div class="p-3 rounded-xl bg-cream-50/40 border border-cream-200/70 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="habit-checkbox flex items-start gap-3.5 cursor-pointer flex-1">
+                    <input type="checkbox" data-habit="dailyWalk" class="sr-only" />
+                    <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                      <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                    <div class="flex-1">
+                      <span class="habit-label block text-sm font-medium text-slateink-900">Daily Walk / Steps</span>
+                      <span class="block text-xs text-slateink-500">Target: 5,000+ steps</span>
+                    </div>
+                  </label>
+                  <span id="steps-value-badge" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full">0 steps</span>
+                </div>
+                <div class="flex items-center gap-3 pl-8">
+                  <input type="range" id="steps-slider" min="0" max="20000" step="500" value="0" class="flex-1 h-1.5 rounded-lg cursor-pointer" />
+                  <input type="number" id="steps-input" min="0" max="50000" step="250" value="0" class="w-20 px-2 py-1 rounded-lg bg-white border border-cream-200 text-xs text-right font-medium" />
+                </div>
+              </div>
+
+              <!-- Outside / Unhealthy Food Awareness Log -->
+              <div class="p-3.5 rounded-xl bg-terracotta-50/60 border border-terracotta-200/70 space-y-2.5">
+                <label class="milestone-checkbox flex items-start gap-3.5 cursor-pointer">
+                  <input type="checkbox" id="outside-food-toggle" class="sr-only" />
+                  <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-terracotta-200 bg-white flex items-center justify-center">
+                    <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                  </span>
+                  <div class="flex-1">
+                    <span class="block text-sm font-medium text-slateink-900">Outside / Unhealthy Food</span>
+                    <span class="block text-xs text-slateink-500">Awareness log only—does not affect your daily completion %</span>
+                  </div>
+                </label>
+                <div id="outside-food-note-wrap" class="hidden pl-8">
+                  <input type="text" id="outside-food-note" placeholder="What did you eat / why?" class="w-full rounded-lg bg-white border border-terracotta-200/90 px-3 py-2 text-xs sm:text-sm text-slateink-900 placeholder:text-slateink-400 focus:outline-none focus:ring-2 focus:ring-terracotta-500/25 focus:border-terracotta-500 transition-all" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category 3: Presence with Spouse -->
+          <div class="bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm">
+            <div class="mb-4">
+              <h3 id="presence-section-title" class="text-sm font-semibold uppercase tracking-wider text-sage-700">Presence with Reshma</h3>
+              <p class="text-xs text-slateink-500 mt-0.5">Undivided attention and unhurried listening</p>
+            </div>
+            <div class="space-y-3">
+              <label class="habit-checkbox flex items-start gap-3.5 p-3 rounded-xl hover:bg-cream-50 cursor-pointer transition-colors border border-transparent hover:border-cream-200">
+                <input type="checkbox" data-habit="phoneFreeDinner" class="sr-only" />
+                <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="flex-1">
+                  <span class="habit-label block text-sm font-medium text-slateink-900">Social Media-Free Evenings</span>
+                  <span class="block text-xs text-slateink-500">Step away from social media so evenings stay present and restful</span>
+                </div>
+              </label>
+
+              <label class="habit-checkbox flex items-start gap-3.5 p-3 rounded-xl hover:bg-cream-50 cursor-pointer transition-colors border border-transparent hover:border-cream-200">
+                <input type="checkbox" data-habit="eveningCheckin" class="sr-only" />
+                <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-cream-300 bg-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="flex-1">
+                  <span class="habit-label block text-sm font-medium text-slateink-900">10–15 Min Uninterrupted Evening Check-In</span>
+                  <span class="block text-xs text-slateink-500">Listen to understand—no fixing, rushing, or multitasking</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Daily Reflection Box -->
+          <div class="bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <label for="daily-reflection" class="text-sm font-semibold text-slateink-900">Daily Reflection</label>
+              <span id="daily-save-indicator" class="text-xs text-slateink-400">Saved locally</span>
+            </div>
+            <p class="text-xs text-slateink-500 mb-3">What did today teach me about our Father and Jesus?<br />What did I learn that helped me grow as a person?</p>
+            <textarea id="daily-reflection" rows="3" placeholder="Write a few quiet lines about today..." class="w-full rounded-xl bg-cream-50 border border-cream-200 px-3.5 py-3 text-sm text-slateink-900 placeholder:text-slateink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 transition-all resize-y"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== WEEKLY VIEW ==================== -->
+      <section id="view-weekly" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <button id="prev-week-btn" class="p-2.5 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-200 text-slateink-700 transition-colors" aria-label="Previous Week">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="text-center sm:text-left min-w-[200px]">
+              <h2 id="week-range-label" class="text-base sm:text-lg font-semibold text-slateink-900"></h2>
+              <p class="text-xs text-slateink-500">Mon – Sun rhythm overview</p>
+            </div>
+            <button id="next-week-btn" class="p-2.5 rounded-xl bg-cream-50 hover:bg-cream-100 border border-cream-200 text-slateink-700 transition-colors" aria-label="Next Week">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+          <button id="jump-this-week-btn" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateink-700 text-xs font-medium transition-colors self-center sm:self-auto">
+            This Week
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-cream-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-cream-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-semibold uppercase tracking-wider text-sage-700">Weekly Consistency Grid</h3>
+              <p class="text-xs text-slateink-500 mt-0.5">Tap any checkmark cell to update that day directly</p>
+            </div>
+            <span id="weekly-outside-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-terracotta-50 border border-terracotta-200/70 text-terracotta-600 text-xs font-medium self-start sm:self-auto">
+              <span class="w-1.5 h-1.5 rounded-full bg-terracotta-500"></span>
+              <span id="weekly-outside-count">Outside food: 0 days this week</span>
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr id="weekly-grid-header" class="bg-cream-50 text-xs font-medium text-slateink-500 border-b border-cream-200"></tr>
+              </thead>
+              <tbody id="weekly-grid-body" class="divide-y divide-cream-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-sage-700">This Week's To-Do</h3>
+          <form id="todo-week-form" class="flex flex-wrap gap-2 mt-3">
+            <input id="todo-week-text" type="text" maxlength="200" placeholder="Add a task..." aria-label="New task" class="flex-1 min-w-[160px] rounded-xl bg-cream-50 border border-cream-200 px-3 py-2 text-sm" />
+            <select id="todo-week-area" aria-label="Area" class="rounded-xl bg-cream-50 border border-cream-200 px-2 py-2 text-sm">
+              <option>Personal</option><option>Spiritual</option><option>Career</option>
+            </select>
+            <button type="submit" class="tap-target px-4 rounded-xl bg-sage-600 text-white text-sm font-medium">Add</button>
+          </form>
+          <ul id="todo-week-list" class="mt-3 space-y-1"></ul>
+          <button type="button" id="todo-week-carry" class="mt-3 text-xs font-medium text-sage-700 underline">Bring over unfinished from last week</button>
+        </div>
+
+        <!-- Weekly Milestones -->
+        <div class="bg-white rounded-2xl border border-terracotta-200/70 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-semibold uppercase tracking-wider text-terracotta-600">Weekly Milestones</h3>
+              <p class="text-xs text-slateink-500 mt-0.5">Intentional practices saved for this week</p>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-terracotta-50 text-terracotta-600 font-medium border border-terracotta-200/60">Weekly</span>
+          </div>
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-xl bg-terracotta-50/50 border border-terracotta-100">
+              <label class="milestone-checkbox flex items-start gap-3.5 cursor-pointer">
+                <input type="checkbox" data-milestone="cookedMeal" class="sr-only" />
+                <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-terracotta-200 bg-white flex items-center justify-center">
+                  <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </span>
+                <div class="flex-1">
+                  <span class="block text-sm font-medium text-slateink-900">Cook 1 full meal from scratch</span>
+                  <span class="block text-xs text-slateink-500">Fits your 3-meal diet and blesses your household</span>
+                </div>
+              </label>
+              <div class="mt-3 pl-8">
+                <input type="text" id="cooked-meal-name" placeholder="What meal did you cook this week?" class="w-full rounded-lg bg-white border border-terracotta-200/80 px-3 py-2 text-xs sm:text-sm text-slateink-900 placeholder:text-slateink-400 focus:outline-none focus:ring-2 focus:ring-terracotta-500/25 focus:border-terracotta-500 transition-all" />
+              </div>
+            </div>
+
+            <label class="milestone-checkbox flex items-start gap-3.5 p-3.5 rounded-xl hover:bg-terracotta-50/40 cursor-pointer transition-colors border border-transparent hover:border-terracotta-100">
+              <input type="checkbox" data-milestone="actOfService" class="sr-only" />
+              <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-terracotta-200 bg-white flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <div class="flex-1">
+                <span class="block text-sm font-medium text-slateink-900">1 quiet, unannounced act of service</span>
+                <span class="block text-xs text-slateink-500">Bless someone without expecting recognition</span>
+              </div>
+            </label>
+
+            <label class="milestone-checkbox flex items-start gap-3.5 p-3.5 rounded-xl hover:bg-terracotta-50/40 cursor-pointer transition-colors border border-transparent hover:border-terracotta-100">
+              <input type="checkbox" data-milestone="dateTime" class="sr-only" />
+              <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-terracotta-200 bg-white flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <div class="flex-1">
+                <span id="milestone-date-label" class="block text-sm font-medium text-slateink-900">Intentional date / uninterrupted time block with Reshma</span>
+                <span class="block text-xs text-slateink-500">Protected time together free of errands and chores</span>
+              </div>
+            </label>
+
+            <label class="milestone-checkbox flex items-start gap-3.5 p-3.5 rounded-xl hover:bg-terracotta-50/40 cursor-pointer transition-colors border border-transparent hover:border-terracotta-100">
+              <input type="checkbox" data-milestone="sundayReview" class="sr-only" />
+              <span class="check-box mt-0.5 flex-shrink-0 w-5 h-5 rounded-md border-2 border-terracotta-200 bg-white flex items-center justify-center">
+                <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </span>
+              <div class="flex-1">
+                <span class="block text-sm font-medium text-slateink-900">10-minute Sunday review for the upcoming week</span>
+                <span class="block text-xs text-slateink-500">Plan your gym sessions, meal to cook, and calendar margins</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MONTHLY REVIEW VIEW ==================== -->
+      <section id="view-monthly" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-slateink-900">Monthly Review</h2>
+            <p class="text-xs text-slateink-500">Step back, notice patterns, and gently course-correct</p>
+          </div>
+          <select
+            id="month-selector"
+            class="px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-200 text-sm font-medium text-slateink-900 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 cursor-pointer"
+          >
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-medium text-slateink-500">Bible &amp; Prayer Days</p>
+            <p id="stat-bible" class="text-2xl sm:text-3xl font-semibold text-sage-700 mt-1.5">0</p>
+            <p class="text-[11px] text-slateink-400 mt-1">Days completed</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm">
+            <p id="stat-gym-label" class="text-xs font-medium text-slateink-500">Gym Sessions</p>
+            <p id="stat-gym" class="text-2xl sm:text-3xl font-semibold text-sage-700 mt-1.5">0</p>
+            <p class="text-[11px] text-slateink-400 mt-1">Workouts logged</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-medium text-slateink-500">Strict 3-Meal Days</p>
+            <p id="stat-meals" class="text-2xl sm:text-3xl font-semibold text-sage-700 mt-1.5">0</p>
+            <p class="text-[11px] text-slateink-400 mt-1">No snacking</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm">
+            <p id="stat-water-label" class="text-xs font-medium text-slateink-500">3L Water Days</p>
+            <p id="stat-water" class="text-2xl sm:text-3xl font-semibold text-sage-700 mt-1.5">0</p>
+            <p class="text-[11px] text-slateink-400 mt-1">Hydration goal</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-terracotta-200/70 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-medium text-slateink-500">Meals Cooked</p>
+            <p id="stat-cooked" class="text-2xl sm:text-3xl font-semibold text-terracotta-600 mt-1.5">0</p>
+            <p class="text-[11px] text-slateink-400 mt-1">From scratch</p>
+          </div>
+          <div class="bg-terracotta-50/60 rounded-2xl border border-terracotta-200 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-medium text-terracotta-600">Outside Food Days</p>
+            <p id="stat-outside" class="text-2xl sm:text-3xl font-semibold text-terracotta-600 mt-1.5">0</p>
+            <p class="text-[11px] text-slateink-500 mt-1">Awareness log</p>
+          </div>
+        </div>
+
+        <div id="monthly-outside-notes-card" class="hidden bg-white rounded-2xl border border-terracotta-200/70 p-5 shadow-sm">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-terracotta-600 mb-3">Outside / Unhealthy Food Notes</h3>
+          <ul id="monthly-outside-notes-list" class="space-y-2 text-xs sm:text-sm text-slateink-700">
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-sage-700">This Month's To-Do</h3>
+          <form id="todo-month-form" class="flex flex-wrap gap-2 mt-3">
+            <input id="todo-month-text" type="text" maxlength="200" placeholder="Add a task..." aria-label="New task" class="flex-1 min-w-[160px] rounded-xl bg-cream-50 border border-cream-200 px-3 py-2 text-sm" />
+            <select id="todo-month-area" aria-label="Area" class="rounded-xl bg-cream-50 border border-cream-200 px-2 py-2 text-sm">
+              <option>Personal</option><option>Spiritual</option><option>Career</option>
+            </select>
+            <button type="submit" class="tap-target px-4 rounded-xl bg-sage-600 text-white text-sm font-medium">Add</button>
+          </form>
+          <ul id="todo-month-list" class="mt-3 space-y-1"></ul>
+          <button type="button" id="todo-month-carry" class="mt-3 text-xs font-medium text-sage-700 underline">Bring over unfinished from last month</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold uppercase tracking-wider text-sage-700">Monthly Reflection Prompts</h3>
+            <span id="monthly-save-indicator" class="text-xs text-slateink-400">Saved locally</span>
+          </div>
+
+          <div>
+            <label for="reflect-rushed" class="block text-sm font-medium text-slateink-900 mb-1.5">
+              Where did I feel rushed?
+            </label>
+            <textarea
+              id="reflect-rushed"
+              rows="3"
+              placeholder="Notice moments where hurry crowded out peace or presence..."
+              class="w-full rounded-xl bg-cream-50 border border-cream-200 px-3.5 py-2.5 text-sm text-slateink-900 placeholder:text-slateink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 transition-all resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="reflect-patience" class="block text-sm font-medium text-slateink-900 mb-1.5">
+              Where did I show patience?
+            </label>
+            <textarea
+              id="reflect-patience"
+              rows="3"
+              placeholder="Acknowledge where grace and steadiness showed up this month..."
+              class="w-full rounded-xl bg-cream-50 border border-cream-200 px-3.5 py-2.5 text-sm text-slateink-900 placeholder:text-slateink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 transition-all resize-y"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="reflect-adjustment" class="block text-sm font-medium text-slateink-900 mb-1.5">
+              One adjustment for next month.
+            </label>
+            <textarea
+              id="reflect-adjustment"
+              rows="2"
+              placeholder="Keep it simple and realistic—one small shift..."
+              class="w-full rounded-xl bg-cream-50 border border-cream-200 px-3.5 py-2.5 text-sm text-slateink-900 placeholder:text-slateink-400 focus:outline-none focus:ring-2 focus:ring-sage-500/30 focus:border-sage-500 transition-all resize-y"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== HEALTH GRAPHS VIEW ==================== -->
+      <section id="view-health" class="view-panel hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-cream-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-slateink-900">Health Trends</h2>
+            <p id="health-subtitle" class="text-xs text-slateink-500">Water, Gym / Home Workouts, Sleep &amp; Steps</p>
+          </div>
+          <div class="inline-flex p-1 bg-cream-100 rounded-xl border border-cream-200 self-start sm:self-auto" role="group" aria-label="Graph range">
+            <button type="button" data-range="7" class="health-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">7d</button>
+            <button type="button" data-range="14" class="health-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">14d</button>
+            <button type="button" data-range="30" class="health-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">30d</button>
+          </div>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 shadow-sm">
+            <p class="text-[11px] font-medium text-slateink-500">Total Water</p>
+            <p id="health-kpi-water" class="text-xl sm:text-2xl font-semibold text-sage-700 mt-1">0 L</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 shadow-sm">
+            <p id="health-kpi-gym-label" class="text-[11px] font-medium text-slateink-500">Workouts</p>
+            <p id="health-kpi-gym" class="text-xl sm:text-2xl font-semibold text-sage-700 mt-1">0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-cream-200 p-4 shadow-sm">
+            <p class="text-[11px] font-medium text-slateink-500">Avg Sleep</p>
+            <p id="health-kpi-sleep" class="text-xl sm:text-2xl font-semibold text-sage-700 mt-1">0 h</p>
+          </div>
+        </div>
+
+        <!-- Water Chart -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slateink-900">Water Intake (L)</h3>
+              <p id="health-water-target-note" class="text-xs text-slateink-500">Daily target: 3.0 L</p>
+            </div>
+            <span id="health-water-days-hit" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2.5 py-1 rounded-full">0 / 7 hit</span>
+          </div>
+          <div id="chart-water" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- Gym / Home Workout Chart -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 id="health-gym-chart-title" class="text-sm font-semibold text-slateink-900">Gym Sessions</h3>
+              <p class="text-xs text-slateink-500">Sat &amp; Sun marked as rest days</p>
+            </div>
+            <span id="health-gym-days-hit" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2.5 py-1 rounded-full">0 done</span>
+          </div>
+          <div id="chart-gym" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- Sleep Chart -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slateink-900">Sleep (Hours)</h3>
+              <p class="text-xs text-slateink-500">Target: 7–8 hrs &amp; in bed by 10:30 PM</p>
+            </div>
+            <span id="health-sleep-days-hit" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2.5 py-1 rounded-full">0 nights</span>
+          </div>
+          <div id="chart-sleep" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- Daily Steps Chart -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slateink-900">Daily Walk / Steps</h3>
+              <p class="text-xs text-slateink-500">Target: 5,000+ steps</p>
+            </div>
+            <span id="health-steps-total" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2.5 py-1 rounded-full">0 steps</span>
+          </div>
+          <div id="chart-steps" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- Energy / Mood Chart -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slateink-900">Energy / Mood (1–5)</h3>
+              <p class="text-xs text-slateink-500">Compare against sleep &amp; hydration</p>
+            </div>
+            <span id="health-energy-avg" class="text-xs font-semibold text-sage-700 bg-sage-50 border border-sage-200 px-2.5 py-1 rounded-full">Avg: —</span>
+          </div>
+          <div id="chart-energy" class="w-full overflow-x-auto"></div>
+        </div>
+
+        <!-- 90-Day Consistency Heatmap -->
+        <div class="bg-white rounded-2xl border border-cream-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-slateink-900">90-Day Rhythm Heatmap</h3>
+              <p class="text-xs text-slateink-500">Daily completion intensity (Grace days shown in amber)</p>
+            </div>
+            <span id="health-heatmap-summary" class="text-xs font-medium text-slateink-500">Last 90 days</span>
+          </div>
+          <div id="health-heatmap-grid" class="grid grid-cols-15 sm:grid-cols-18 gap-1.5" style="grid-template-columns: repeat(auto-fill, minmax(14px, 1fr));"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 pt-5 border-t border-cream-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateink-500">
+      <p id="footer-storage-note">Saved on this phone, and backed up to your account when you sign in.</p>
+      <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <button id="export-ics-btn" class="tap-target px-3.5 py-2 rounded-lg bg-sage-50 hover:bg-sage-100 border border-sage-200 text-sage-700 font-medium transition-colors">
+          Add Daily Reminder (.ics)
+        </button>
+        <button id="export-data-btn" class="tap-target px-3.5 py-2 rounded-lg bg-cream-100 hover:bg-cream-200 text-slateink-700 font-medium transition-colors">
+          Export JSON
+        </button>
+        <label class="tap-target inline-flex items-center px-3.5 py-2 rounded-lg bg-cream-100 hover:bg-cream-200 text-slateink-700 font-medium transition-colors cursor-pointer">
+          Import JSON
+          <input type="file" id="import-data-input" accept="application/json" class="sr-only" />
+        </label>
+        <button id="reset-data-btn" class="tap-target px-3.5 py-2 rounded-lg hover:bg-red-50 text-red-600/80 hover:text-red-700 font-medium transition-colors">
+          Reset / Clear Data
+        </button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Mobile Sticky Bottom App Navigation -->
+  <dialog id="sheet" aria-label="Quick add">
+    <h3>Quick add</h3>
+    <p>Water</p><div class="row"><button type="button" data-water="0.25">250 ml</button><button type="button" data-water="0.5">500 ml</button><button type="button" data-water="0.75">750 ml</button></div>
+    <div class="row"><button type="button" data-open="sleep">Log sleep</button><button type="button" data-open="todo">Add to-do</button><button type="button" data-open="reflect">Reflect</button></div>
+    <form method="dialog"><button class="btn quiet">Close</button></form>
+  </dialog>
+  <dialog id="sleep-sheet" aria-label="Log sleep">
+    <form id="sleep-form" class="stack"><h3>Log last night</h3>
+      <label>Hours slept <input id="s-hours" type="number" min="0" max="14" step="0.1" required></label>
+      <label>In bed at <input id="s-bed" type="time"></label>
+      <div class="row"><button class="btn">Save</button><button type="button" class="btn quiet" id="s-cancel">Cancel</button></div>
+    </form>
+  </dialog>
+  <div id="auth-gate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="hcard">
+      <img src="icon-192.png" alt="" width="64" height="64">
+      <h2 id="gate-title">Sign in to Habit Tracker</h2>
+      <p>Your habits stay private and backed up to your own account.</p>
+      <p id="auth-error-msg" role="alert"></p>
+      <button type="button" id="gate-signin" class="btn">Sign in with Google</button>
+    </div>
+  </div>
+  <nav class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 px-2 pt-1.5" aria-label="Main menu"><div class="max-w-md mx-auto grid gap-1" style="grid-template-columns:repeat(5,minmax(0,1fr))"><button type="button" data-view="home" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Home</span></button><button type="button" data-view="daily" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Today</span></button><button type="button" id="add-btn" aria-label="Quick add">+</button><button type="button" data-view="weekly" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V11m7 9V4m7 16v-6"/></svg><span>Progress</span></button><button type="button" data-view="us" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 100-6 3 3 0 000 6zm-6 9a6 6 0 0112 0m1-9a3 3 0 000-6m2 15a6 6 0 00-3-5"/></svg><span>Us</span></button></div></nav>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slateink-900/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl border border-cream-200 shadow-xl max-w-sm w-full p-6">
+      <h3 class="text-base font-semibold text-slateink-900">Clear all saved data?</h3>
+      <p class="text-sm text-slateink-500 mt-2">
+        This will permanently remove all your daily check-ins, weekly milestones, and monthly reflections from this browser. Consider exporting a JSON backup first.
+      </p>
+      <div class="flex items-center justify-end gap-2.5 mt-6">
+        <button id="cancel-reset-btn" class="px-4 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-slateink-700 text-sm font-medium transition-colors">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition-colors">
+          Yes, Clear Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slateink-900 text-white text-xs font-medium shadow-lg transition-all"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'rhythm_tracker_2027_v2';
+      const LEGACY_STORAGE_KEY = 'rhythm_tracker_2027_v1';
+
+      // ===== Profile, private storage, sync and partner =====
+      // PASTE your Firebase web app config here (see SETUP.md)
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyAb7HekeNxsv6ZllnFZDNAed88QFb9AYvE',
+        authDomain: 'rhythm-2027-web.firebaseapp.com',
+        projectId: 'rhythm-2027-web',
+        storageBucket: 'rhythm-2027-web.firebasestorage.app',
+        messagingSenderId: '433373765119',
+        appId: '1:433373765119:web:f53a7800fe4441fe821bca'
+      };
+      const CONFIGURED = !FIREBASE_CONFIG.apiKey.startsWith('REPLACE_WITH_');
+      const UID_KEY = 'rhythm_uid';
+      const uid = localStorage.getItem(UID_KEY) || 'local';
+      const DATA_KEY = `rhythm_me_v3:${uid}`;
+      const PROFILE_KEY = `rhythm_profile:${uid}`;
+      const PENDING_KEY = `rhythm_pending:${uid}`;
+      const LEGACY = {
+        shashank: { name: 'Shashank', water: 3, workout: 'gym' },
+        reshma: { name: 'Reshma', water: 2.5, workout: 'home' }
+      };
+
+      function readJson(key) {
+        try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+      }
+
+      const hasData = d => Boolean(d && ([d.daily, d.weekly, d.monthly].some(g => Object.values(g || {}).some(r => Object.values(r).some(hasValue)))
+        || [d.todos?.week, d.todos?.month].some(g => Object.values(g || {}).some(hasValue))));
+
+      function hasValue(v) {
+        if (Array.isArray(v)) return v.length > 0;
+        return v && typeof v === 'object' ? Object.values(v).some(Boolean) : Boolean(v);
+      }
+
+      function legacyData() {
+        const raw = readJson('rhythm_tracker_2027_v2') || readJson('rhythm_tracker_2027_v1');
+        if (!raw) return {};
+        return raw.users || { shashank: raw };
+      }
+
+      let profile = readJson(PROFILE_KEY);
+      let needsOwner = false;
+      if (!profile) {
+        const old = legacyData();
+        const owners = Object.keys(LEGACY).filter(k => hasData(old[k]));
+        profile = { ...(uid === 'local' && owners.length ? LEGACY[owners[0]] : { name: 'Me', water: 3, workout: 'gym' }) };
+        needsOwner = uid === 'local' && owners.length > 1;
+        if (uid === 'local' && owners.length && !localStorage.getItem(DATA_KEY)) {
+          localStorage.setItem(DATA_KEY, JSON.stringify({ users: { me: old[owners[0]] } }));
+        }
+        if (!needsOwner) localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      }
+
+      const USERS = { me: {} };
+      let partnerName = '';
+      function applyProfile() {
+        Object.assign(USERS.me, { id: 'me', name: profile.name, firstName: profile.name, spouse: partnerName || 'your partner', waterTarget: profile.water, workout: profile.workout });
+      }
+      applyProfile();
+
+      const HABIT_LIST = [
+        { key: 'bible', label: 'Bible Study & Prayer', short: 'Bible & Prayer' },
+        { key: 'gym', label: 'Gym Session', short: 'Gym' },
+        { key: 'nightReading', label: '10-Min Night Reading', short: 'Reading' },
+        { key: 'bedBy1030', label: 'In Bed by 10:30 PM', short: '10:30 Bed' },
+        { key: 'mealsAll', label: '3-Meal Diet', short: '3 Meals' },
+        { key: 'water', label: 'Drink 3L Water', short: 'Water' },
+        { key: 'sugarFree', label: 'Sugar-Free Day (under 5g)', short: 'Sugar-Free' },
+        { key: 'sleepWindDown', label: 'Sleep Wind-Down (7–8 hrs)', short: '7–8h Sleep' },
+        { key: 'dailyWalk', label: 'Daily Walk / Steps', short: 'Walk' },
+        { key: 'phoneFreeDinner', label: 'Social Media-Free Evenings', short: 'No Social' },
+        { key: 'eveningCheckin', label: 'Evening Check-In', short: 'Check-In' }
+      ];
+
+      const MONTHS_2027 = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      // State Management (independent per user)
+      let state = loadState();
+      const activeUser = 'me';
+      let currentView = 'home';
+      let healthRange = 7;
+      let selectedDate = new Date();
+      selectedDate.setHours(12, 0, 0, 0);
+
+      let selectedWeekStart = getMonday(selectedDate);
+      let selectedMonth = getInitialMonthKey();
+
+      function emptyUserData() {
+        return { daily: {}, weekly: {}, monthly: {} };
+      }
+
+      function defaultState() {
+        return { users: { me: emptyUserData() } };
+      }
+
+      function normalizeState(raw) {
+        const mine = profile?.name?.toLowerCase();
+        const d = raw?.users ? (raw.users.me || raw.users[mine] || raw.users.shashank) : raw;
+        const out = { daily: d?.daily || {}, weekly: d?.weekly || {}, monthly: d?.monthly || {} };
+        [['week', 'weekly'], ['month', 'monthly']].forEach(([from, to]) => {
+          Object.entries(d?.todos?.[from] || {}).forEach(([key, items]) => {
+            if (items.length && !out[to][key]?.todos) out[to][key] = { ...out[to][key], todos: items };
+          });
+        });
+        return { users: { me: out } };
+      }
+
+      function loadState() {
+        return normalizeState(readJson(DATA_KEY));
+      }
+
+      let shadow = flatten(state);
+      let pending = readJson(PENDING_KEY) || {};
+      let fb = null, db = null, me = null;
+      let myInvite = null, incoming = [], partner = null, partnerUnsub = null, partnerUid = null;
+      let cloudReady = false;
+      let sentSummary = '';
+
+      function flatten(src) {
+        const out = {};
+        ['daily', 'weekly', 'monthly'].forEach(k => Object.entries(src.users.me[k]).forEach(([key, rec]) => {
+          out[`${k}|${key}`] = JSON.parse(JSON.stringify(rec));
+        }));
+        return out;
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(DATA_KEY, JSON.stringify(state));
+          localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+        } catch (err) { console.error('Failed to save:', err); }
+      }
+
+      function saveState() {
+        const now = flatten(state);
+        Object.entries(now).forEach(([id, rec]) => Object.entries(rec).forEach(([field, value]) => {
+          const before = shadow[id]?.[field];
+          if (before === undefined ? hasValue(value) : JSON.stringify(before) !== JSON.stringify(value)) {
+            (pending[id] = pending[id] || {})[field] = value;
+          }
+        }));
+        shadow = now;
+        persist();
+        flush();
+      }
+
+      // Partner sees only ticks and the daily score. Never reflections, notes or to-dos.
+      function summary() {
+        const days = {};
+        for (let i = 0; i < 7; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = formatDateKey(d);
+          const rec = state.users.me.daily[key] || {};
+          const list = isWeekendDate(d) ? HABIT_LIST.filter(h => h.key !== 'gym') : HABIT_LIST;
+          const done = list.filter(h => rec[h.key]).map(h => h.short);
+          days[key] = { done, total: list.length };
+        }
+        return { name: profile.name, days };
+      }
+
+      function flush() {
+        if (!db || !cloudReady) return;
+        Object.entries(pending).forEach(([id, fields]) => {
+          delete pending[id];
+          fb.setDoc(fb.doc(db, 'users', me.uid, 'records', id), fields, { merge: true }).catch(err => {
+            console.error(err);
+            pending[id] = { ...fields, ...pending[id] };
+            persist();
+            setStatus('Sync error');
+          });
+        });
+        persist();
+        const next = summary();
+        const signature = JSON.stringify(next);
+        if (signature !== sentSummary) {
+          sentSummary = signature;
+          fb.setDoc(fb.doc(db, 'summaries', me.uid), next).catch(err => { sentSummary = ''; console.error(err); });
+        }
+      }
+
+      function setStatus(text) {
+        document.getElementById('sync-status-text').textContent = text;
+      }
+
+      function onRecords(snapshot) {
+        const cloud = {};
+        snapshot.forEach(d => { cloud[d.id] = d.data(); });
+        if (!cloudReady) {
+          if (snapshot.metadata.fromCache) return;
+          Object.entries(flatten(state)).forEach(([id, rec]) => Object.entries(rec).forEach(([f, v]) => {
+            if (hasValue(v) && cloud[id]?.[f] === undefined) (pending[id] = pending[id] || {})[f] = v;
+          }));
+          cloudReady = true;
+        }
+        Object.entries(cloud).forEach(([id, data]) => {
+          const [kind, key] = id.split('|');
+          if (state.users.me[kind]) state.users.me[kind][key] = { ...state.users.me[kind][key], ...data, ...pending[id] };
+        });
+        shadow = flatten(state);
+        persist();
+        flush();
+        setStatus('Synced');
+        if (!document.activeElement?.matches('input, textarea, select')) renderActiveView();
+      }
+
+      function linkedPartner() {
+        if (myInvite?.status === 'accepted') return { uid: myInvite.toUid, name: myInvite.toName, invite: me.uid };
+        const got = incoming.find(i => i.status === 'accepted' && i.toUid === me.uid);
+        return got ? { uid: got.id, name: got.fromName, invite: got.id } : null;
+      }
+
+      function refreshPartner() {
+        const link = me ? linkedPartner() : null;
+        partnerName = link?.name || '';
+        applyProfile();
+        updateUserPills();
+        if (link?.uid !== partnerUid) {
+          if (partnerUnsub) partnerUnsub();
+          partnerUnsub = null;
+          partner = null;
+          partnerUid = link?.uid;
+          if (link) {
+            partnerUnsub = fb.onSnapshot(fb.doc(db, 'summaries', link.uid),
+              s => { partner = s.data() || null; renderPartnerCard(); },
+              err => { console.error(err); partner = null; renderPartnerCard(); });
+          }
+        }
+        renderPartnerBox();
+        renderPartnerCard();
+      }
+
+      function el(tag, text, cls) {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+      }
+
+      function action(label, fn, quiet) {
+        const b = el('button', label, quiet ? 'btn quiet' : 'btn');
+        b.type = 'button';
+        b.addEventListener('click', () => fn().catch(err => { console.error(err); showToast('That did not work. Please try again.'); }));
+        return b;
+      }
+
+      function renderPartnerBox() {
+        const box = document.getElementById('partner-box');
+        // Don't wipe an email that is being typed when a background update arrives
+        if (box.contains(document.activeElement) && document.activeElement.value) return;
+        box.textContent = '';
+        if (!me) {
+          box.append(el('p', CONFIGURED ? 'Sign in to add a partner.' : 'Partner sharing needs a one-time Firebase setup (see SETUP.md).', 'muted'));
+          return;
+        }
+        const link = linkedPartner();
+        if (link) {
+          box.append(el('p', `Connected with ${link.name}. You each see the other's habit ticks and daily score.`),
+            action('Remove partner', () => fb.deleteDoc(fb.doc(db, 'invites', link.invite)), true));
+          return;
+        }
+        incoming.filter(i => i.status === 'pending').forEach(i => {
+          box.append(el('p', `${i.fromName} (${i.fromEmail}) wants to be your partner. If you approve, you will each see the other's habit ticks and daily score. Reflections and to-dos stay private.`),
+            action('Approve', () => fb.updateDoc(fb.doc(db, 'invites', i.id), { status: 'accepted', toUid: me.uid, toName: profile.name })),
+            action('Decline', () => fb.deleteDoc(fb.doc(db, 'invites', i.id)), true));
+        });
+        if (myInvite) {
+          box.append(el('p', `Waiting for ${myInvite.toEmail} to approve.`),
+            action('Cancel request', () => fb.deleteDoc(fb.doc(db, 'invites', me.uid)), true));
+          return;
+        }
+        const form = el('form', '', 'stack');
+        const input = el('input');
+        input.type = 'email';
+        input.required = true;
+        input.placeholder = "Partner's Google email";
+        input.setAttribute('aria-label', input.placeholder);
+        form.append(input, el('button', 'Send request', 'btn'));
+        form.addEventListener('submit', e => {
+          e.preventDefault();
+          const to = input.value.trim().toLowerCase();
+          if (to === me.email.toLowerCase()) { showToast('Enter your partner\'s email, not yours'); return; }
+          fb.setDoc(fb.doc(db, 'invites', me.uid), { fromEmail: me.email.toLowerCase(), fromName: profile.name, toEmail: to, status: 'pending' })
+            .catch(err => { console.error(err); showToast('Could not send the request'); });
+        });
+        box.append(form);
+      }
+
+      function renderPartnerCard() {
+        const card = document.getElementById('h-partner');
+        const waiting = incoming.some(i => i.status === 'pending') && !(me && linkedPartner());
+        card.textContent = '';
+        document.querySelector('[data-view="us"]').classList.toggle('alert', waiting);
+        card.classList.toggle('hidden', !partner);
+        if (!partner) return;
+        const today = partner.days?.[formatDateKey(new Date())] || { done: [], total: 0 };
+        card.append(el('h3', `${partner.name} today`), el('p', `${today.done.length} of ${today.total || HABIT_LIST.length} done`));
+        const chips = el('div', '', 'chips');
+        today.done.forEach(h => chips.append(el('span', h)));
+        card.append(chips);
+      }
+
+      async function initCloud() {
+        const note = document.getElementById('account-note');
+        if (!CONFIGURED) {
+          note.textContent = 'Your data is stored only on this phone. Add your Firebase settings to turn on sign-in (see SETUP.md).';
+          renderPartnerBox();
+          return;
+        }
+        try {
+          const base = 'https://www.gstatic.com/firebasejs/11.6.1/';
+          const [appMod, authMod, storeMod] = await Promise.all(['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js'].map(f => import(base + f)));
+          fb = { ...authMod, ...storeMod };
+          const app = appMod.initializeApp(FIREBASE_CONFIG);
+          const auth = fb.getAuth(app);
+          const store = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() }) });
+          const button = document.getElementById('auth-btn');
+          button.classList.remove('hidden');
+          const gate = document.getElementById('auth-gate');
+          const gateError = document.getElementById('auth-error-msg');
+          gateError.textContent = sessionStorage.getItem('rhythm_denied') || '';
+          const signIn = () => fb.signInWithPopup(auth, new fb.GoogleAuthProvider())
+            .catch(err => { gateError.textContent = `Sign-in failed (${err.code || 'unknown'}). Please try again.`; });
+          document.getElementById('gate-signin').addEventListener('click', signIn);
+          button.addEventListener('click', () => auth.currentUser ? fb.signOut(auth) : signIn());
+          fb.onAuthStateChanged(auth, async user => {
+            // Check the account is allowed before touching anything on this phone
+            if (user) {
+              try {
+                await fb.getDoc(fb.doc(store, 'summaries', user.uid));
+                sessionStorage.removeItem('rhythm_denied');
+              } catch (err) {
+                if (err.code === 'permission-denied') {
+                  const message = `Access denied for ${user.email}. Only authorised accounts can sign in.`;
+                  sessionStorage.setItem('rhythm_denied', message);
+                  gateError.textContent = message;
+                  await fb.signOut(auth);
+                  return;
+                }
+              }
+            }
+            gate.classList.toggle('hidden', Boolean(user));
+            // Each account has its own local copy, so switching accounts never mixes data
+            if (user && uid !== user.uid) {
+              if (uid === 'local' && !localStorage.getItem(`rhythm_me_v3:${user.uid}`)) {
+                localStorage.setItem(`rhythm_me_v3:${user.uid}`, JSON.stringify(state));
+                localStorage.setItem(`rhythm_profile:${user.uid}`, JSON.stringify(profile.name === 'Me' ? { ...profile, name: (user.displayName || 'Me').split(' ')[0] } : profile));
+                localStorage.removeItem(DATA_KEY);
+                localStorage.removeItem(PROFILE_KEY);
+                ['rhythm_tracker_2027_v2', 'rhythm_tracker_2027_v1'].forEach(k => localStorage.removeItem(k));
+              }
+              localStorage.setItem(UID_KEY, user.uid);
+              location.reload();
+              return;
+            }
+            if (!user) {
+              if (uid !== 'local') { localStorage.removeItem(UID_KEY); location.reload(); return; }
+              note.textContent = 'Sign in to back up your data and add a partner.';
+              setStatus('Signed out');
+              renderPartnerBox();
+              return;
+            }
+            me = user;
+            db = store;
+            button.textContent = 'Sign out';
+            note.textContent = `Signed in as ${user.email}`;
+            if (user.photoURL) {
+              const img = el('img');
+              img.src = user.photoURL;
+              img.alt = '';
+              img.referrerPolicy = 'no-referrer';
+              document.getElementById('avatar').replaceChildren(img);
+            }
+            const fail = err => { console.error(err); setStatus('Sync error'); };
+            fb.onSnapshot(fb.collection(db, 'users', user.uid, 'records'), { includeMetadataChanges: true }, onRecords, fail);
+            fb.onSnapshot(fb.doc(db, 'invites', user.uid), s => { myInvite = s.data() || null; refreshPartner(); }, fail);
+            fb.onSnapshot(fb.query(fb.collection(db, 'invites'), fb.where('toEmail', '==', user.email.toLowerCase())),
+              s => { incoming = []; s.forEach(d => incoming.push({ id: d.id, ...d.data() })); refreshPartner(); }, fail);
+          });
+        } catch (err) {
+          console.error('Firebase failed:', err);
+          note.textContent = 'Could not connect. Your data is still saved on this phone.';
+        }
+      }
+
+      // ===== Home =====
+      function lastSevenDays() {
+        const start = getMonday(new Date());
+        return Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(start);
+          d.setDate(d.getDate() + i);
+          return { label: d.toLocaleDateString('en-US', { weekday: 'short' }), date: d, rec: state.users.me.daily[formatDateKey(d)] || {} };
+        });
+      }
+
+      function todayRecord() { return getDayRecord(formatDateKey(new Date())); }
+
+      function ring(share, main, sub) {
+        const pct = Math.round(Math.min(1, share) * 100);
+        return `<svg class="ring" viewBox="0 0 160 160" role="img" aria-label="${main} ${sub}"><circle cx="80" cy="80" r="68" class="back"/>${pct ? `<circle cx="80" cy="80" r="68" class="fill" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 80 80)"/>` : ''}<text x="80" y="82" class="big">${main}</text><text x="80" y="106">${sub}</text></svg>`;
+      }
+
+      function addWater(litres) {
+        const rec = todayRecord();
+        rec.waterLiters = Math.round(Math.max(0, Math.min(6, (rec.waterLiters || 0) + litres)) * 100) / 100;
+        rec.water = rec.waterLiters >= USERS.me.waterTarget;
+        saveState();
+        renderActiveView();
+        showToast(`Water today: ${rec.waterLiters} L`);
+      }
+
+      function openSleep() {
+        const rec = todayRecord();
+        document.getElementById('s-hours').value = rec.sleepHours || '';
+        document.getElementById('s-bed').value = rec.bedtime || '';
+        document.getElementById('sleep-sheet').showModal();
+      }
+
+      function renderFocus(today) {
+        const list = isWeekendDate(new Date()) ? HABIT_LIST.filter(h => h.key !== 'gym') : HABIT_LIST;
+        const done = list.filter(h => today[h.key]).length;
+        const next = list.find(h => !today[h.key]);
+        const todo = (state.users.me.weekly[getWeekKey(getMonday(new Date()))]?.todos || []).find(t => !t.done);
+        const card = document.getElementById('h-focus');
+        card.textContent = '';
+        const bar = el('i');
+        const fill = el('b');
+        fill.style.width = `${done / list.length * 100}%`;
+        bar.append(fill);
+        card.append(el('small', "Today's focus"), el('strong', next ? next.label : todo ? todo.text : 'All done. Rest well.'),
+          el('span', done ? `${done} of ${list.length} done` : 'A fresh start. Begin with one.'), bar);
+        card.onclick = () => switchView(next || !todo ? 'daily' : 'weekly');
+      }
+
+      function renderHomeView() {
+        const week = lastSevenDays();
+        const today = state.users.me.daily[formatDateKey(new Date())] || {};
+        const target = USERS.me.waterTarget;
+        const water = today.waterLiters || 0;
+        const sleep = today.sleepHours || 0;
+        renderFocus(today);
+
+        const tiles = document.getElementById('h-tiles');
+        tiles.textContent = '';
+        const rest = isWeekendDate(new Date());
+        const yes = v => v ? 'Done' : '';
+        const jump = id => () => document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        const open = () => { selectedDate = new Date(); selectedDate.setHours(12, 0, 0, 0); switchView('daily'); };
+        [['bible', 'Bible study', yes(today.bible), open],
+          ['gym', USERS.me.workout === 'home' ? 'Home workout' : 'Gym', rest ? 'Rest day' : yes(today.gym), open],
+          ['mealsAll', '3 meals', `${Object.values(today.meals || {}).filter(Boolean).length} of 3`, open],
+          ['water', 'Water', `${water} L`, jump('h-water')],
+          ['sugarFree', 'Sugar-free', yes(today.sugarFree), open],
+          ['sleepWindDown', 'Sleep', `${sleep} hrs`, jump('h-sleep')],
+          ['dailyWalk', 'Steps', (today.steps || 0).toLocaleString(), open],
+          ['outside', 'Outside food', today.outsideFood ? 'Logged' : 'None', open]].forEach(([key, label, value, go]) => {
+          const b = el('button', '', `tile${key === 'outside' ? ' clay' : ''}`);
+          b.type = 'button';
+          b.append(iconBadge(key), el('strong', label));
+          if (value) b.append(el('span', value));
+          b.onclick = go;
+          tiles.append(b);
+        });
+
+        const goalPct = Math.round(Math.min(1, water / target) * 100);
+        const top = Math.max(target, ...week.map(d => d.rec.waterLiters || 0));
+        const card = document.getElementById('h-water');
+        card.innerHTML = `<h3>Water</h3>${ring(water / target, `${water} L`, `of ${target} L`)}
+          <p class="cheer">${goalPct >= 100 ? 'Goal reached!' : water ? `Good start, ${goalPct}% today.` : 'Your first glass starts the day.'}</p>
+          <div class="row">${[0.25, 0.5, 0.75].map(v => `<button type="button" data-water="${v}">+ ${v * 1000} ml</button>`).join('')}</div>
+          <button type="button" class="undo" data-water="-0.25">Undo 250 ml</button>
+          <div class="chart"><em style="bottom:${18 + target / top * 90}px">${target} L goal</em>${week.map(d => `<div><span style="height:${(d.rec.waterLiters || 0) / top * 90}px" title="${d.rec.waterLiters || 0} L"></span><small>${d.label}</small></div>`).join('')}</div>`;
+
+        const x = i => 20 + i * 46;
+        const y = h => 100 - Math.min(12, h) / 12 * 88;
+        const logged = week.map((d, i) => [i, d.rec.sleepHours || 0]).filter(v => v[1]);
+        const bed = today.bedtime ? new Date(`2000-01-01T${today.bedtime}`).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+        document.getElementById('h-sleep').innerHTML = `<h3>Sleep</h3>${ring(sleep / 7, `${sleep} hrs`, 'of 7–8 hrs')}
+          <p class="cheer">${sleep >= 7 ? 'On track.' : sleep ? 'Aim to rest a little longer tonight.' : 'How did you sleep?'}${bed ? ` In bed ${bed} (target 10:30 PM).` : ''}</p>
+          <button type="button" class="wide" data-sleep>Log sleep</button>
+          <svg class="line" viewBox="0 0 316 122" role="img" aria-label="Sleep this week"><line x1="8" x2="308" y1="${y(7)}" y2="${y(7)}" class="goal"/><text x="308" y="${y(7) + 12}" text-anchor="end">7 hr goal</text>
+            ${logged.length > 1 ? `<polyline points="${logged.map(([i, h]) => `${x(i)},${y(h)}`).join(' ')}"/>` : ''}
+            ${logged.map(([i, h]) => `<circle cx="${x(i)}" cy="${y(h)}" r="4"/><text x="${x(i)}" y="${y(h) - 8}" text-anchor="middle">${h}h</text>`).join('')}
+            ${week.map((d, i) => `<text x="${x(i)}" y="118" text-anchor="middle">${d.label}</text>`).join('')}</svg>`;
+      }
+
+      // Line icons shown beside each tracker
+      const ICONS = {
+        bible: 'M12 6C10 4 6 4 3 5v13c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zm0 0v13',
+        gym: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',
+        nightReading: 'M12 6C10 4 6 4 3 5v13c3-1 7-1 9 1m0-13c2-2 6-2 9-1v7m-9-6v13m3-2l2 2 4-4',
+        bedBy1030: 'M19 15A8 8 0 019 5a8 8 0 1010 10zM18 3v6m-3-3h6',
+        mealsAll: 'M6 3v6a2 2 0 004 0V3M8 3v18M18 3c-3 1-4 4-4 8h4m0-8v18',
+        water: 'M8 4S3 10 3 13a5 5 0 0010 0c0-3-5-9-5-9zm9 1s-3 3.500-3 5.500a3.500 3.500 0 007 0c0-2-4-5.500-4-5.500z',
+        sugarFree: 'M8.500 8.500a5 5 0 007 7 5 5 0 00-7-7zM15 9l5-5 1 4-4 2M9 15l-5 5-1-4 4-2M4 4l16 16',
+        sleepWindDown: 'M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z',
+        dailyWalk: 'M5 4c2-2 4 0 4 4s-1 5-1 5H5s-2-7 0-9zm0 12h3v2a1.500 1.500 0 01-3 0zm14-8c-2-2-4 0-4 4s1 5 1 5h3s2-7 0-9zm-3 12h3v1a1.500 1.500 0 01-3 0z',
+        phoneFreeDinner: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM3 3l18 18',
+        eveningCheckin: 'M4 5h16v11H9l-5 4z',
+        outside: 'M3 7c6-5 12-5 18 0L12 21zm2 3c5-3 9-3 14 0M10 13h.01M14 14h.01'
+      };
+
+      function iconBadge(key) {
+        const badge = el('span', '', `hicon${key === 'outside' ? ' clay' : ''}`);
+        badge.setAttribute('aria-hidden', 'true');
+        badge.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[key]}"/></svg>`;
+        return badge;
+      }
+
+      function addTrackerIcons() {
+        document.querySelectorAll('#view-daily input[data-habit], #outside-food-toggle').forEach(input => {
+          const box = input.nextElementSibling;
+          box.after(iconBadge(input.dataset.habit || 'outside'));
+          input.parentElement.classList.add('has-icon');
+        });
+      }
+
+      function initQuickAdd() {
+        const sheet = document.getElementById('sheet');
+        document.getElementById('add-btn').addEventListener('click', () => sheet.showModal());
+        document.addEventListener('click', e => {
+          const water = e.target.closest('[data-water]');
+          if (water) { if (sheet.open) sheet.close(); addWater(Number(water.dataset.water)); return; }
+          if (e.target.closest('[data-sleep]')) { openSleep(); return; }
+          const go = e.target.closest('[data-go]');
+          if (go) { switchView(go.dataset.go); return; }
+          const open = e.target.closest('[data-open]')?.dataset.open;
+          if (!open) return;
+          sheet.close();
+          if (open === 'sleep') openSleep();
+          if (open === 'todo') { selectedWeekStart = getMonday(new Date()); switchView('weekly'); document.getElementById('todo-week-text').focus(); }
+          if (open === 'reflect') { selectedDate = new Date(); selectedDate.setHours(12, 0, 0, 0); switchView('daily'); document.getElementById('daily-reflection').focus(); }
+        });
+        document.getElementById('s-cancel').addEventListener('click', () => document.getElementById('sleep-sheet').close());
+        document.getElementById('sleep-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const rec = todayRecord();
+          rec.sleepHours = Number(document.getElementById('s-hours').value);
+          rec.sleepWindDown = rec.sleepHours >= 7;
+          rec.bedtime = document.getElementById('s-bed').value;
+          if (rec.bedtime) {
+            const [h, m] = rec.bedtime.split(':').map(Number);
+            rec.bedBy1030 = h * 60 + m >= 18 * 60 && h * 60 + m <= 22 * 60 + 30;
+          }
+          saveState();
+          document.getElementById('sleep-sheet').close();
+          renderActiveView();
+          showToast('Sleep saved');
+        });
+      }
+
+      function renderSettingsView() {
+        document.getElementById('p-name').value = profile.name;
+        document.getElementById('p-water').value = profile.water;
+        document.getElementById('p-workout').value = profile.workout;
+        renderPartnerBox();
+      }
+
+      function initShell() {
+        const hour = new Date().getHours();
+        const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+        const paint = () => {
+          document.getElementById('greeting').textContent = `${greet}, ${profile.name}`;
+          if (!document.querySelector('#avatar img')) document.getElementById('avatar').textContent = profile.name[0].toUpperCase();
+        };
+        paint();
+        document.getElementById('settings-btn').addEventListener('click', () => switchView('settings'));
+        document.getElementById('profile-form').addEventListener('submit', e => {
+          e.preventDefault();
+          profile = { name: document.getElementById('p-name').value.trim() || 'Me', water: Number(document.getElementById('p-water').value), workout: document.getElementById('p-workout').value };
+          localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          applyProfile();
+          updateUserPills();
+          paint();
+          flush();
+          showToast('Profile saved');
+        });
+        if (needsOwner) {
+          const ask = el('div', '', 'owner-ask');
+          const panel = el('div', '', 'hcard stack');
+          panel.append(el('h3', 'Whose phone is this?'), el('p', 'This phone has entries for two people. Choose yours; only yours will be shown.'));
+          Object.entries(LEGACY).forEach(([key, p]) => panel.append(action(p.name, async () => {
+            localStorage.setItem(DATA_KEY, JSON.stringify({ users: { me: legacyData()[key] } }));
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+            location.reload();
+          })));
+          ask.append(panel);
+          document.body.append(ask);
+        }
+        addTrackerIcons();
+        initQuickAdd();
+        initCloud();
+      }
+
+      function getUserData(userId = activeUser) {
+        if (!state.users[userId]) state.users[userId] = emptyUserData();
+        return state.users[userId];
+      }
+
+      function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function getMonday(date) {
+        const d = new Date(date);
+        d.setHours(12, 0, 0, 0);
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return d;
+      }
+
+      function getWeekKey(mondayDate) {
+        return formatDateKey(mondayDate);
+      }
+
+      function getInitialMonthKey() {
+        const now = new Date();
+        if (now.getFullYear() === 2027) {
+          return `2027-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+        return '2027-01';
+      }
+
+      function getDayRecord(dateKey, userId = activeUser) {
+        const uData = getUserData(userId);
+        if (!uData.daily[dateKey]) {
+          uData.daily[dateKey] = {
+            bible: false,
+            gym: false,
+            nightReading: false,
+            bedBy1030: false,
+            bedtime: '',
+            meals: { breakfast: false, lunch: false, dinner: false },
+            mealsAll: false,
+            water: false,
+            waterLiters: 0,
+            sugarFree: false,
+            sleepWindDown: false,
+            sleepHours: 0,
+            dailyWalk: false,
+            steps: 0,
+            outsideFood: false,
+            outsideFoodNote: '',
+            phoneFreeDinner: false,
+            eveningCheckin: false,
+            graceDay: false,
+            energy: 0,
+            reflection: ''
+          };
+        }
+        const rec = uData.daily[dateKey];
+        if (typeof rec.nightReading !== 'boolean') rec.nightReading = false;
+        if (typeof rec.bedBy1030 !== 'boolean') rec.bedBy1030 = false;
+        if (typeof rec.bedtime !== 'string') rec.bedtime = '';
+        if (typeof rec.water !== 'boolean') rec.water = false;
+        if (typeof rec.waterLiters !== 'number') rec.waterLiters = rec.water ? USERS[userId].waterTarget : 0;
+        if (typeof rec.sugarFree !== 'boolean') rec.sugarFree = false;
+        if (typeof rec.sleepWindDown !== 'boolean') rec.sleepWindDown = false;
+        if (typeof rec.sleepHours !== 'number') rec.sleepHours = rec.sleepWindDown ? 7.5 : 0;
+        if (typeof rec.dailyWalk !== 'boolean') rec.dailyWalk = false;
+        if (typeof rec.steps !== 'number') rec.steps = rec.dailyWalk ? 5000 : 0;
+        if (typeof rec.outsideFood !== 'boolean') rec.outsideFood = false;
+        if (typeof rec.outsideFoodNote !== 'string') rec.outsideFoodNote = '';
+        if (typeof rec.graceDay !== 'boolean') rec.graceDay = false;
+        if (typeof rec.energy !== 'number') rec.energy = 0;
+        return rec;
+      }
+
+      function computeDayStreakStats(userId = activeUser) {
+        const uData = getUserData(userId);
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+        let current = 0;
+        let best = 0;
+        let running = 0;
+
+        for (let i = 0; i < 180; i++) {
+          const d = new Date(today);
+          d.setDate(d.getDate() - i);
+          const key = formatDateKey(d);
+          const rec = uData.daily[key];
+          if (rec && rec.graceDay) {
+            continue; // Grace days freeze the streak
+          }
+          const isWknd = isWeekendDate(d);
+          const list = isWknd ? HABIT_LIST.filter(h => h.key !== 'gym') : HABIT_LIST;
+          const doneCount = rec ? list.filter(h => Boolean(rec[h.key])).length : 0;
+          const hit = doneCount >= Math.ceil(list.length * 0.6);
+          if (hit) {
+            running++;
+            if (running > best) best = running;
+            if (i === 0 || current > 0) current = running;
+          } else {
+            if (i === 0) current = 0;
+            running = 0;
+          }
+        }
+        return { current, best };
+      }
+
+      function getWeekRecord(weekKey, userId = activeUser) {
+        const uData = getUserData(userId);
+        if (!uData.weekly[weekKey]) {
+          uData.weekly[weekKey] = {
+            cookedMeal: false,
+            cookedMealName: '',
+            actOfService: false,
+            dateTime: false,
+            sundayReview: false
+          };
+        }
+        return uData.weekly[weekKey];
+      }
+
+      function getMonthRecord(monthKey, userId = activeUser) {
+        const uData = getUserData(userId);
+        if (!uData.monthly[monthKey]) {
+          uData.monthly[monthKey] = { rushed: '', patience: '', adjustment: '' };
+        }
+        return uData.monthly[monthKey];
+      }
+
+      const TODO_SCOPES = {
+        week: {
+          record: () => getWeekRecord(getWeekKey(selectedWeekStart)),
+          previous: () => {
+            const d = new Date(selectedWeekStart);
+            d.setDate(d.getDate() - 7);
+            return getUserData().weekly[getWeekKey(d)];
+          }
+        },
+        month: {
+          record: () => getMonthRecord(selectedMonth),
+          previous: () => {
+            const [y, m] = selectedMonth.split('-').map(Number);
+            return getUserData().monthly[formatDateKey(new Date(y, m - 2, 1)).slice(0, 7)];
+          }
+        }
+      };
+
+      function renderTodos(scope) {
+        const rec = TODO_SCOPES[scope].record();
+        const list = document.getElementById(`todo-${scope}-list`);
+        list.textContent = '';
+        (rec.todos || []).forEach((todo, index) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center gap-3 py-1.5';
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.checked = todo.done;
+          box.className = 'w-5 h-5 shrink-0';
+          box.addEventListener('change', () => { todo.done = box.checked; saveState(); renderTodos(scope); });
+          const text = document.createElement('span');
+          text.className = `flex-1 text-sm ${todo.done ? 'line-through text-slateink-400' : 'text-slateink-900'}`;
+          text.textContent = todo.text;
+          const tag = document.createElement('span');
+          tag.className = 'text-[11px] px-2 py-0.5 rounded-full bg-cream-100 text-slateink-500';
+          tag.textContent = todo.area;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'px-2 text-slateink-400';
+          del.setAttribute('aria-label', `Delete ${todo.text}`);
+          del.textContent = '×';
+          del.addEventListener('click', () => { rec.todos.splice(index, 1); saveState(); renderTodos(scope); });
+          li.append(box, text, tag, del);
+          list.appendChild(li);
+        });
+        if (!list.children.length) {
+          const li = document.createElement('li');
+          li.className = 'text-xs text-slateink-400';
+          li.textContent = 'Nothing added yet.';
+          list.appendChild(li);
+        }
+      }
+
+      function bindTodos() {
+        Object.keys(TODO_SCOPES).forEach(scope => {
+          document.getElementById(`todo-${scope}-form`).addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById(`todo-${scope}-text`);
+            const text = input.value.trim();
+            if (!text) return;
+            const rec = TODO_SCOPES[scope].record();
+            (rec.todos = rec.todos || []).push({ text, area: document.getElementById(`todo-${scope}-area`).value, done: false });
+            input.value = '';
+            saveState();
+            renderTodos(scope);
+          });
+          document.getElementById(`todo-${scope}-carry`).addEventListener('click', () => {
+            const rec = TODO_SCOPES[scope].record();
+            const have = new Set((rec.todos || []).map(t => t.text));
+            const open = (TODO_SCOPES[scope].previous()?.todos || []).filter(t => !t.done && !have.has(t.text));
+            if (!open.length) { showToast('Nothing unfinished to bring over'); return; }
+            rec.todos = [...(rec.todos || []), ...open.map(t => ({ ...t }))];
+            saveState();
+            renderTodos(scope);
+          });
+        });
+      }
+
+      function isWeekendDate(date) {
+        const day = date.getDay();
+        return day === 0 || day === 6;
+      }
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function setupPwaMeta() {
+        let deferredPrompt = null;
+        const installBtn = document.getElementById('install-app-btn');
+        const hintBanner = document.getElementById('install-hint-banner');
+        const hintText = document.getElementById('install-hint-text');
+        const dismissBtn = document.getElementById('dismiss-install-hint');
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+        if (!isStandalone && isIos && hintBanner && hintText) {
+          hintText.innerHTML = 'On iPhone/Safari: tap <span class="font-semibold">Share → Add to Home Screen</span> to open Rhythm 2027 as a full-screen app.';
+          hintBanner.classList.remove('hidden');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (!isStandalone && installBtn) installBtn.classList.remove('hidden');
+        });
+
+        if (installBtn) {
+          installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installBtn.classList.add('hidden');
+            if (choice.outcome === 'accepted') showToast('App installed to your home screen');
+          });
+        }
+
+        if (dismissBtn && hintBanner) {
+          dismissBtn.addEventListener('click', () => hintBanner.classList.add('hidden'));
+        }
+      }
+
+      function init() {
+        setupPwaMeta();
+        const today = new Date();
+        document.getElementById('header-current-date').textContent =
+          today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+        const monthSel = document.getElementById('month-selector');
+        MONTHS_2027.forEach((name, idx) => {
+          const opt = document.createElement('option');
+          opt.value = `2027-${String(idx + 1).padStart(2, '0')}`;
+          opt.textContent = `${name} 2027`;
+          monthSel.appendChild(opt);
+        });
+        monthSel.value = selectedMonth;
+
+        bindEvents();
+        bindTodos();
+        const moveWeek = (days) => {
+          selectedWeekStart = days ? new Date(selectedWeekStart.getTime() + days * 864e5) : getMonday(new Date());
+          renderWeeklyView();
+        };
+        document.getElementById('prev-week-btn').addEventListener('click', () => moveWeek(-7));
+        document.getElementById('next-week-btn').addEventListener('click', () => moveWeek(7));
+        document.getElementById('jump-this-week-btn').addEventListener('click', () => moveWeek(0));
+        updateUserPills();
+        updateHealthRangeButtons();
+        switchView('home');
+        initShell();
+      }
+
+      function updateUserPills() {
+        const spouseName = USERS.me.spouse;
+        const presenceTitle = document.getElementById('presence-section-title');
+        if (presenceTitle) presenceTitle.textContent = `Presence with ${spouseName}`;
+        const dateMilestone = document.getElementById('milestone-date-label');
+        if (dateMilestone) dateMilestone.textContent = `Intentional date / uninterrupted time block with ${spouseName}`;
+
+        const isReshma = USERS.me.workout === 'home';
+        const gymLabel = document.getElementById('gym-habit-label');
+        if (gymLabel) gymLabel.textContent = isReshma ? 'Home Workout' : 'Gym Session';
+        const statGymLabel = document.getElementById('stat-gym-label');
+        if (statGymLabel) statGymLabel.textContent = isReshma ? 'Home Workouts' : 'Gym Sessions';
+
+        const waterTarget = `${USERS.me.waterTarget}L`;
+        const waterLabel = document.getElementById('water-habit-label');
+        if (waterLabel) waterLabel.textContent = `Drink ${waterTarget} Water`;
+        const waterSub = document.getElementById('water-habit-sub');
+        if (waterSub) waterSub.textContent = `Did I drink ${waterTarget} water today?`;
+        const statWaterLabel = document.getElementById('stat-water-label');
+        if (statWaterLabel) statWaterLabel.textContent = `${waterTarget} Water Days`;
+      }
+
+      function updateHealthRangeButtons() {
+        document.querySelectorAll('.health-range-btn').forEach(btn => {
+          const active = Number(btn.dataset.range) === healthRange;
+          btn.className = `health-range-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            active ? 'bg-white text-sage-700 shadow-sm border border-cream-200' : 'text-slateink-500 hover:text-slateink-900'
+          }`;
+        });
+      }
+
+      function bindMetricControls({ sliderId, inputId, field, habitKey, thresholdFn, maxClamp }) {
+        const slider = document.getElementById(sliderId);
+        const input = document.getElementById(inputId);
+        const applyVal = (rawVal) => {
+          const val = Math.max(0, Math.min(maxClamp, Number(rawVal) || 0));
+          const dateKey = formatDateKey(selectedDate);
+          const rec = getDayRecord(dateKey);
+          rec[field] = val;
+          rec[habitKey] = thresholdFn(val);
+          saveState();
+          renderDailyView();
+        };
+        if (slider) slider.addEventListener('input', (e) => applyVal(e.target.value));
+        if (input) input.addEventListener('input', (e) => applyVal(e.target.value));
+      }
+
+      function bindEvents() {
+        // User Switcher Pills
+
+        // View Tabs
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+
+        // Health range buttons
+        document.querySelectorAll('.health-range-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            healthRange = Number(btn.dataset.range) || 7;
+            updateHealthRangeButtons();
+            renderHealthView();
+          });
+        });
+
+        // Daily Date Navigation
+        document.getElementById('prev-day-btn').addEventListener('click', () => {
+          selectedDate.setDate(selectedDate.getDate() - 1);
+          renderDailyView();
+        });
+        document.getElementById('next-day-btn').addEventListener('click', () => {
+          selectedDate.setDate(selectedDate.getDate() + 1);
+          renderDailyView();
+        });
+        document.getElementById('jump-today-btn').addEventListener('click', () => {
+          selectedDate = new Date();
+          selectedDate.setHours(12, 0, 0, 0);
+          renderDailyView();
+        });
+
+        // Daily Habit Checkboxes
+        document.querySelectorAll('[data-habit]').forEach(input => {
+          input.addEventListener('change', (e) => {
+            const key = e.target.dataset.habit;
+            const dateKey = formatDateKey(selectedDate);
+            const rec = getDayRecord(dateKey);
+            rec[key] = e.target.checked;
+
+            if (key === 'mealsAll') {
+              rec.meals = { breakfast: e.target.checked, lunch: e.target.checked, dinner: e.target.checked };
+            }
+            if (key === 'water' && e.target.checked && rec.waterLiters < USERS[activeUser].waterTarget) {
+              rec.waterLiters = USERS[activeUser].waterTarget;
+            }
+            if (key === 'sleepWindDown' && e.target.checked && rec.sleepHours < 7) {
+              rec.sleepHours = 7.5;
+            }
+            if (key === 'dailyWalk' && e.target.checked && rec.steps < 5000) {
+              rec.steps = 5000;
+            }
+            saveState();
+            renderDailyView();
+          });
+        });
+
+        // Bedtime input (auto-checks In Bed by 10:30 PM when <= 22:30)
+        const bedtimeInput = document.getElementById('bedtime-input');
+        if (bedtimeInput) {
+          bedtimeInput.addEventListener('change', (e) => {
+            const val = e.target.value;
+            const dateKey = formatDateKey(selectedDate);
+            const rec = getDayRecord(dateKey);
+            rec.bedtime = val;
+            if (val) {
+              const [hh, mm] = val.split(':').map(Number);
+              const mins = hh * 60 + mm;
+              // Treat 18:00–22:30 as on-time bedtime
+              rec.bedBy1030 = mins >= 18 * 60 && mins <= 22 * 60 + 30;
+            }
+            saveState();
+            renderDailyView();
+          });
+        }
+
+        // Sliders & numeric inputs for variable Food & Health habits
+        bindMetricControls({
+          sliderId: 'water-slider',
+          inputId: 'water-input',
+          field: 'waterLiters',
+          habitKey: 'water',
+          thresholdFn: (v) => v >= USERS[activeUser].waterTarget,
+          maxClamp: 6
+        });
+        bindMetricControls({
+          sliderId: 'sleep-slider',
+          inputId: 'sleep-input',
+          field: 'sleepHours',
+          habitKey: 'sleepWindDown',
+          thresholdFn: (v) => v >= 7,
+          maxClamp: 14
+        });
+        bindMetricControls({
+          sliderId: 'steps-slider',
+          inputId: 'steps-input',
+          field: 'steps',
+          habitKey: 'dailyWalk',
+          thresholdFn: (v) => v >= 5000,
+          maxClamp: 50000
+        });
+
+        // Meal Sub-toggles
+        document.querySelectorAll('.meal-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const meal = btn.dataset.meal;
+            const dateKey = formatDateKey(selectedDate);
+            const rec = getDayRecord(dateKey);
+            if (!rec.meals) rec.meals = { breakfast: false, lunch: false, dinner: false };
+            rec.meals[meal] = !rec.meals[meal];
+            rec.mealsAll = Boolean(rec.meals.breakfast && rec.meals.lunch && rec.meals.dinner);
+            saveState();
+            renderDailyView();
+          });
+        });
+
+        // Outside / Unhealthy Food Awareness Toggle & Note
+        const outsideToggle = document.getElementById('outside-food-toggle');
+        if (outsideToggle) {
+          outsideToggle.addEventListener('change', (e) => {
+            const dateKey = formatDateKey(selectedDate);
+            const rec = getDayRecord(dateKey);
+            rec.outsideFood = e.target.checked;
+            saveState();
+            renderDailyView();
+          });
+        }
+        const outsideNote = document.getElementById('outside-food-note');
+        if (outsideNote) {
+          outsideNote.addEventListener('input', (e) => {
+            const dateKey = formatDateKey(selectedDate);
+            const rec = getDayRecord(dateKey);
+            rec.outsideFoodNote = e.target.value;
+            saveState();
+          });
+        }
+
+        // Daily Reflection
+        document.getElementById('daily-reflection').addEventListener('input', (e) => {
+          const dateKey = formatDateKey(selectedDate);
+          const rec = getDayRecord(dateKey);
+          rec.reflection = e.target.value;
+          saveState();
+          const ind = document.getElementById('daily-save-indicator');
+          ind.textContent = 'Saving...';
+          clearTimeout(ind._t);
+          ind._t = setTimeout(() => { ind.textContent = 'Saved'; }, 500);
+        });
+
+        // Grace / Rest Day toggle
+        const graceToggle = document.getElementById('grace-day-toggle');
+        if (graceToggle) {
+          graceToggle.addEventListener('change', (e) => {
+            const dateKey = formatDateKey(selectedDate);
+            const rec = getDayRecord(dateKey);
+            rec.graceDay = e.target.checked;
+            saveState();
+            renderDailyView();
+            showToast(rec.graceDay ? 'Marked as Grace / Rest Day (streak paused)' : 'Grace Day removed');
+          });
+        }
+
+        // 1-Tap Energy / Mood buttons
+        document.querySelectorAll('.energy-pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = Number(btn.dataset.energy) || 0;
+            const dateKey = formatDateKey(selectedDate);
+            const rec = getDayRecord(dateKey);
+            rec.energy = rec.energy === val ? 0 : val;
+            saveState();
+            renderDailyView();
+          });
+        });
+
+        // Repeat Yesterday's Numbers button
+        const copyYesterdayBtn = document.getElementById('copy-yesterday-btn');
+        if (copyYesterdayBtn) {
+          copyYesterdayBtn.addEventListener('click', () => {
+            const prev = new Date(selectedDate);
+            prev.setDate(prev.getDate() - 1);
+            const prevKey = formatDateKey(prev);
+            const uData = getUserData(activeUser);
+            const prevRec = uData.daily[prevKey];
+            if (!prevRec) {
+              showToast('No entry found for yesterday');
+              return;
+            }
+            const curRec = getDayRecord(formatDateKey(selectedDate));
+            curRec.bedtime = prevRec.bedtime || '';
+            curRec.bedBy1030 = Boolean(prevRec.bedBy1030);
+            curRec.waterLiters = Number(prevRec.waterLiters || 0);
+            curRec.water = curRec.waterLiters >= USERS[activeUser].waterTarget;
+            curRec.sleepHours = Number(prevRec.sleepHours || 0);
+            curRec.sleepWindDown = curRec.sleepHours >= 7;
+            curRec.steps = Number(prevRec.steps || 0);
+            curRec.dailyWalk = curRec.steps >= 5000;
+            saveState();
+            renderDailyView();
+            showToast("Copied yesterday's Food & Health numbers");
+          });
+        }
+
+        // Export .ics Daily Reminder
+        const exportIcsBtn = document.getElementById('export-ics-btn');
+        if (exportIcsBtn) {
+          exportIcsBtn.addEventListener('click', () => {
+            const ics = [
+              'BEGIN:VCALENDAR',
+              'VERSION:2.0',
+              'PRODID:-//Rhythm 2027//Habit Tracker//EN',
+              'BEGIN:VEVENT',
+              'UID:rhythm-2027-evening-checkin@shanksrobey',
+              'DTSTAMP:20270101T153000Z',
+              'DTSTART:20270101T210000',
+              'DTEND:20270101T211000',
+              'RRULE:FREQ=DAILY',
+              'SUMMARY:Rhythm 2027 — Evening Check-In',
+              'DESCRIPTION:Open https://shanksrobey.github.io/Rhythm_2027_Robey/ to log your daily anchors, water, sleep, and reflection.',
+              'END:VEVENT',
+              'END:VCALENDAR'
+            ].join('\r\n');
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rhythm-2027-daily-reminder.ics';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Calendar reminder (.ics) downloaded');
+          });
+        }
+
+        // Monthly Selector & Reflections
+        document.getElementById('month-selector').addEventListener('change', (e) => {
+          selectedMonth = e.target.value;
+          renderMonthlyView();
+        });
+
+        ['rushed', 'patience', 'adjustment'].forEach(field => {
+          document.getElementById(`reflect-${field}`).addEventListener('input', (e) => {
+            const mRec = getMonthRecord(selectedMonth);
+            mRec[field] = e.target.value;
+            saveState();
+            const ind = document.getElementById('monthly-save-indicator');
+            ind.textContent = 'Saving...';
+            clearTimeout(ind._t);
+            ind._t = setTimeout(() => { ind.textContent = 'Saved'; }, 500);
+          });
+        });
+
+        // Export JSON
+        document.getElementById('export-data-btn').addEventListener('click', () => {
+          try {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `my-habit-tracker-${formatDateKey(new Date())}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup exported');
+          } catch (err) {
+            console.error(err);
+            showToast('Could not export data');
+          }
+        });
+
+        // Import JSON
+        document.getElementById('import-data-input').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              const incoming = normalizeState(parsed);
+              ['me'].forEach(u => {
+                state.users[u].daily = { ...state.users[u].daily, ...incoming.users[u].daily };
+                state.users[u].weekly = { ...state.users[u].weekly, ...incoming.users[u].weekly };
+                state.users[u].monthly = { ...state.users[u].monthly, ...incoming.users[u].monthly };
+              });
+              saveState();
+              renderActiveView();
+              showToast('Backup imported successfully');
+            } catch (err) {
+              console.error(err);
+              showToast('Invalid JSON backup file');
+            } finally {
+              e.target.value = '';
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Reset Modal
+        const modal = document.getElementById('reset-modal');
+        document.getElementById('reset-data-btn').addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+          Object.values(state.users.me).forEach(group => Object.values(group).forEach(rec => Object.keys(rec).forEach(f => {
+            const v = rec[f];
+            rec[f] = Array.isArray(v) ? [] : f === 'meals' ? { breakfast: false, lunch: false, dinner: false } : typeof v === 'string' ? '' : typeof v === 'number' ? 0 : false;
+          })));
+          saveState();
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          renderActiveView();
+          showToast('All tracker data cleared');
+        });
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+      }
+
+      function renderActiveView() {
+        if (currentView === 'home') renderHomeView();
+        if (currentView === 'settings') renderSettingsView();
+        if (currentView === 'us') { renderPartnerBox(); renderPartnerCard(); }
+        if (currentView === 'daily') renderDailyView();
+        if (currentView === 'weekly') renderWeeklyView();
+        if (currentView === 'monthly') renderMonthlyView();
+        if (currentView === 'health') renderHealthView();
+      }
+
+      function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          const active = tab.dataset.view === view || (tab.dataset.view === 'weekly' && (view === 'monthly' || view === 'health'));
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+          if (active) {
+            tab.classList.add('bg-white', 'text-slateink-900', 'shadow-sm');
+            tab.classList.remove('text-slateink-500', 'hover:text-slateink-900');
+          } else {
+            tab.classList.remove('bg-white', 'text-slateink-900', 'shadow-sm');
+            tab.classList.add('text-slateink-500', 'hover:text-slateink-900');
+          }
+        });
+
+        document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
+        document.getElementById('view-us').classList.toggle('hidden', view !== 'us');
+        document.getElementById('progress-switch').classList.toggle('hidden', !['weekly', 'monthly', 'health'].includes(view));
+        document.querySelectorAll('#progress-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === view));
+        document.getElementById('greet-row').classList.toggle('compact', view !== 'home');
+        document.getElementById('view-settings').classList.toggle('hidden', view !== 'settings');
+        document.getElementById('view-daily').classList.toggle('hidden', view !== 'daily');
+        document.getElementById('view-weekly').classList.toggle('hidden', view !== 'weekly');
+        document.getElementById('view-monthly').classList.toggle('hidden', view !== 'monthly');
+        document.getElementById('view-health').classList.toggle('hidden', view !== 'health');
+
+        renderActiveView();
+      }
+
+      function renderDailyView() {
+        const dateKey = formatDateKey(selectedDate);
+        const todayKey = formatDateKey(new Date());
+        const rec = getDayRecord(dateKey);
+        const isWeekend = isWeekendDate(selectedDate);
+
+        document.getElementById('selected-date-label').textContent =
+          selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('selected-date-sub').textContent =
+          `${USERS[activeUser].firstName} · ${dateKey === todayKey ? 'Today' : (dateKey < todayKey ? 'Past day' : 'Upcoming day')}`;
+
+        // Grey out Gym / Home Workout on Saturday & Sunday
+        const gymRow = document.getElementById('gym-habit-row');
+        const gymInput = gymRow.querySelector('input[data-habit="gym"]');
+        const gymSub = document.getElementById('gym-habit-sub');
+        const isReshma = USERS.me.workout === 'home';
+        if (isWeekend) {
+          gymInput.disabled = true;
+          gymRow.classList.add('opacity-45', 'pointer-events-none', 'bg-cream-100/60');
+          gymRow.classList.remove('hover:bg-cream-50', 'cursor-pointer');
+          gymSub.textContent = 'Rest day (Sat & Sun)';
+        } else {
+          gymInput.disabled = false;
+          gymRow.classList.remove('opacity-45', 'pointer-events-none', 'bg-cream-100/60');
+          gymRow.classList.add('hover:bg-cream-50', 'cursor-pointer');
+          gymSub.textContent = isReshma ? 'Move your body consistently from home' : 'Show up and steward your physical strength';
+        }
+
+        // Sync Checkboxes
+        document.querySelectorAll('[data-habit]').forEach(input => {
+          const key = input.dataset.habit;
+          input.checked = Boolean(rec[key]);
+        });
+
+        // Sync Bedtime input
+        const bedtimeInput = document.getElementById('bedtime-input');
+        if (bedtimeInput && document.activeElement !== bedtimeInput) {
+          bedtimeInput.value = rec.bedtime || '';
+        }
+
+        // Sync Sliders & Numeric Inputs
+        const waterSlider = document.getElementById('water-slider');
+        const waterInput = document.getElementById('water-input');
+        const waterBadge = document.getElementById('water-value-badge');
+        if (waterSlider && document.activeElement !== waterSlider) waterSlider.value = Math.min(4, rec.waterLiters || 0);
+        if (waterInput && document.activeElement !== waterInput) waterInput.value = rec.waterLiters || 0;
+        if (waterBadge) waterBadge.textContent = `${Number(rec.waterLiters || 0).toFixed(2).replace(/\.00$/, '.0')} L`;
+
+
+        const sleepSlider = document.getElementById('sleep-slider');
+        const sleepInput = document.getElementById('sleep-input');
+        const sleepBadge = document.getElementById('sleep-value-badge');
+        if (sleepSlider && document.activeElement !== sleepSlider) sleepSlider.value = Math.min(10, rec.sleepHours || 0);
+        if (sleepInput && document.activeElement !== sleepInput) sleepInput.value = rec.sleepHours || 0;
+        if (sleepBadge) sleepBadge.textContent = `${Number(rec.sleepHours || 0).toFixed(1)} hrs`;
+
+        const stepsSlider = document.getElementById('steps-slider');
+        const stepsInput = document.getElementById('steps-input');
+        const stepsBadge = document.getElementById('steps-value-badge');
+        if (stepsSlider && document.activeElement !== stepsSlider) stepsSlider.value = Math.min(20000, rec.steps || 0);
+        if (stepsInput && document.activeElement !== stepsInput) stepsInput.value = rec.steps || 0;
+        if (stepsBadge) stepsBadge.textContent = `${(rec.steps || 0).toLocaleString()} steps`;
+
+        // Sync Meal Pills
+        document.querySelectorAll('.meal-pill').forEach(btn => {
+          const meal = btn.dataset.meal;
+          const active = Boolean(rec.meals && rec.meals[meal]);
+          const dot = btn.querySelector('.meal-dot');
+          if (active) {
+            btn.className = 'meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-sage-50 border-sage-500 text-sage-700';
+            dot.className = 'meal-dot w-2 h-2 rounded-full bg-sage-500';
+          } else {
+            btn.className = 'meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-white border-cream-200 text-slateink-500 hover:border-cream-300';
+            dot.className = 'meal-dot w-2 h-2 rounded-full bg-cream-300';
+          }
+        });
+
+        // Sync Outside / Unhealthy Food Toggle & Note
+        const outsideToggle = document.getElementById('outside-food-toggle');
+        const outsideWrap = document.getElementById('outside-food-note-wrap');
+        const outsideNote = document.getElementById('outside-food-note');
+        if (outsideToggle && outsideWrap && outsideNote) {
+          outsideToggle.checked = Boolean(rec.outsideFood);
+          outsideWrap.classList.toggle('hidden', !rec.outsideFood);
+          if (document.activeElement !== outsideNote) {
+            outsideNote.value = rec.outsideFoodNote || '';
+          }
+        }
+
+        // Sync Reflection
+        const refl = document.getElementById('daily-reflection');
+        if (document.activeElement !== refl) refl.value = rec.reflection || '';
+
+        // Sync Grace Day Toggle
+        const graceToggle = document.getElementById('grace-day-toggle');
+        if (graceToggle) graceToggle.checked = Boolean(rec.graceDay);
+
+        // Sync Energy / Mood Pills
+        document.querySelectorAll('.energy-pill').forEach(btn => {
+          const val = Number(btn.dataset.energy);
+          const active = rec.energy === val;
+          btn.className = `energy-pill w-8 h-8 rounded-lg border text-xs font-semibold transition-all ${
+            active
+              ? 'bg-sage-500 border-sage-600 text-white shadow-sm'
+              : 'border-cream-200 bg-cream-50 text-slateink-600 hover:bg-cream-100'
+          }`;
+        });
+
+        // Sync Streak Chip
+        const streakStats = computeDayStreakStats(activeUser);
+        const streakChip = document.getElementById('daily-streak-chip');
+        if (streakChip) {
+          streakChip.textContent = `Streak: ${streakStats.current}d · Best: ${streakStats.best}d`;
+        }
+
+        // Progress Calculation (exclude Gym on Sat/Sun; freeze on Grace Day)
+        const activeHabits = isWeekend ? HABIT_LIST.filter(h => h.key !== 'gym') : HABIT_LIST;
+        const completedCount = activeHabits.filter(h => Boolean(rec[h.key])).length;
+        const pct = Math.round((completedCount / activeHabits.length) * 100);
+        document.getElementById('daily-progress-pct').textContent = rec.graceDay ? 'Grace' : `${pct}%`;
+        document.getElementById('daily-progress-bar').style.width = `${rec.graceDay ? 100 : pct}%`;
+
+        const msgEl = document.getElementById('daily-progress-msg');
+        const badgeEl = document.getElementById('today-status-badge');
+        if (rec.graceDay) {
+          msgEl.textContent = 'Grace / Rest Day active — your streak is protected while you recover or travel.';
+          badgeEl.textContent = 'Grace Day';
+        } else if (pct === 100) {
+          msgEl.textContent = 'Every daily anchor is complete. Rest well and give thanks.';
+          badgeEl.textContent = dateKey === todayKey ? 'Today complete' : 'Day complete';
+        } else if (pct >= 50) {
+          msgEl.textContent = 'Good momentum today. Finish with intention and peace.';
+          badgeEl.textContent = `${completedCount}/${activeHabits.length} done`;
+        } else if (pct > 0) {
+          msgEl.textContent = 'A steady start matters more than a rushed finish.';
+          badgeEl.textContent = `${completedCount}/${activeHabits.length} done`;
+        } else {
+          msgEl.textContent = 'Steady, faithful steps build lasting character.';
+          badgeEl.textContent = 'Ready for today';
+        }
+      }
+
+      function renderWeeklyView() {
+        renderTodos('week');
+        const weekKey = getWeekKey(selectedWeekStart);
+        const uData = getUserData(activeUser);
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(selectedWeekStart);
+          d.setDate(d.getDate() + i);
+          days.push(d);
+        }
+
+        const startLabel = days[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const endLabel = days[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('week-range-label').textContent = `${startLabel} – ${endLabel}`;
+
+        const todayKey = formatDateKey(new Date());
+
+        const theadRow = document.getElementById('weekly-grid-header');
+        theadRow.innerHTML = '<th class="py-3 px-4 font-semibold text-slateink-700">Habit</th>';
+        days.forEach(d => {
+          const dKey = formatDateKey(d);
+          const isToday = dKey === todayKey;
+          const th = document.createElement('th');
+          th.className = `py-3 px-2 text-center ${isToday ? 'bg-sage-50/70 text-sage-700' : ''}`;
+          th.innerHTML = `
+            <div class="text-[11px] uppercase tracking-wider">${d.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+            <div class="text-xs font-semibold mt-0.5">${d.getDate()}</div>
+          `;
+          theadRow.appendChild(th);
+        });
+
+        const tbody = document.getElementById('weekly-grid-body');
+        tbody.innerHTML = '';
+        HABIT_LIST.forEach(habit => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-cream-50/60 transition-colors';
+
+          let habitDisplayLabel = habit.label;
+          if (habit.key === 'gym' && USERS.me.workout === 'home') habitDisplayLabel = 'Home Workout';
+          if (habit.key === 'water') habitDisplayLabel = `Drink ${USERS.me.waterTarget}L Water`;
+
+          const tdLabel = document.createElement('td');
+          tdLabel.className = 'py-3 px-4 font-medium text-slateink-700 whitespace-nowrap text-xs sm:text-sm';
+          tdLabel.textContent = habitDisplayLabel;
+          tr.appendChild(tdLabel);
+
+          days.forEach(d => {
+            const dKey = formatDateKey(d);
+            const rec = uData.daily[dKey] || {};
+            const done = Boolean(rec[habit.key]);
+            const isToday = dKey === todayKey;
+            const isGymRestDay = habit.key === 'gym' && isWeekendDate(d);
+
+            const td = document.createElement('td');
+            td.className = `py-2.5 px-2 text-center ${isToday ? 'bg-sage-50/40' : ''}`;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            if (isGymRestDay) {
+              btn.disabled = true;
+              btn.className = 'w-7 h-7 rounded-lg mx-auto flex items-center justify-center bg-cream-100 text-slateink-400/50 border border-cream-200 cursor-not-allowed opacity-50';
+              btn.innerHTML = `<span class="text-[10px] font-medium">—</span>`;
+            } else {
+              btn.className = `w-7 h-7 rounded-lg mx-auto flex items-center justify-center transition-all duration-150 ${
+                done ? 'bg-sage-500 text-white shadow-sm' : 'bg-cream-100 text-transparent hover:bg-cream-200 border border-cream-200'
+              }`;
+              btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+              btn.addEventListener('click', () => {
+                const targetRec = getDayRecord(dKey);
+                targetRec[habit.key] = !targetRec[habit.key];
+                if (habit.key === 'mealsAll') {
+                  targetRec.meals = {
+                    breakfast: targetRec.mealsAll,
+                    lunch: targetRec.mealsAll,
+                    dinner: targetRec.mealsAll
+                  };
+                }
+                saveState();
+                renderWeeklyView();
+              });
+            }
+            td.appendChild(btn);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        // Outside Food Row
+        let weeklyOutsideDays = 0;
+        const outsideTr = document.createElement('tr');
+        outsideTr.className = 'bg-terracotta-50/40 hover:bg-terracotta-50/70 transition-colors border-t border-terracotta-200/70';
+        const outsideLabelTd = document.createElement('td');
+        outsideLabelTd.className = 'py-3 px-4 font-medium text-terracotta-600 whitespace-nowrap text-xs sm:text-sm';
+        outsideLabelTd.textContent = 'Outside / Unhealthy Food';
+        outsideTr.appendChild(outsideLabelTd);
+
+        days.forEach(d => {
+          const dKey = formatDateKey(d);
+          const rec = uData.daily[dKey] || {};
+          const logged = Boolean(rec.outsideFood);
+          if (logged) weeklyOutsideDays++;
+          const isToday = dKey === todayKey;
+
+          const td = document.createElement('td');
+          td.className = `py-2.5 px-2 text-center ${isToday ? 'bg-terracotta-100/40' : ''}`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-7 h-7 rounded-lg mx-auto flex items-center justify-center transition-all duration-150 ${
+            logged ? 'bg-terracotta-500 text-white shadow-sm' : 'bg-white text-transparent hover:bg-terracotta-100/60 border border-terracotta-200'
+          }`;
+          btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+          btn.addEventListener('click', () => {
+            const targetRec = getDayRecord(dKey);
+            targetRec.outsideFood = !targetRec.outsideFood;
+            saveState();
+            renderWeeklyView();
+          });
+          td.appendChild(btn);
+          outsideTr.appendChild(td);
+        });
+        tbody.appendChild(outsideTr);
+
+        document.getElementById('weekly-outside-count').textContent =
+          `Outside food: ${weeklyOutsideDays} ${weeklyOutsideDays === 1 ? 'day' : 'days'} this week`;
+
+        const wRec = getWeekRecord(weekKey);
+        document.querySelectorAll('[data-milestone]').forEach(input => {
+          input.checked = Boolean(wRec[input.dataset.milestone]);
+        });
+        const mealInput = document.getElementById('cooked-meal-name');
+        if (document.activeElement !== mealInput) mealInput.value = wRec.cookedMealName || '';
+      }
+
+      function renderMonthlyView() {
+        renderTodos('month');
+        const prefix = selectedMonth;
+        const uData = getUserData(activeUser);
+        let bibleCount = 0, gymCount = 0, mealsCount = 0, waterCount = 0, cookedCount = 0, outsideCount = 0;
+        const outsideNotes = [];
+
+        Object.entries(uData.daily)
+          .sort(([a], [b]) => a.localeCompare(b))
+          .forEach(([dateKey, rec]) => {
+            if (dateKey.startsWith(prefix)) {
+              if (rec.bible) bibleCount++;
+              if (rec.gym) gymCount++;
+              if (rec.mealsAll) mealsCount++;
+              if (rec.water) waterCount++;
+              if (rec.outsideFood) {
+                outsideCount++;
+                if (rec.outsideFoodNote && rec.outsideFoodNote.trim()) {
+                  outsideNotes.push({ dateKey, note: rec.outsideFoodNote.trim() });
+                }
+              }
+            }
+          });
+
+        Object.entries(uData.weekly).forEach(([weekKey, wRec]) => {
+          if (weekKey.startsWith(prefix) && wRec.cookedMeal) cookedCount++;
+        });
+
+        document.getElementById('stat-bible').textContent = bibleCount;
+        document.getElementById('stat-gym').textContent = gymCount;
+        document.getElementById('stat-meals').textContent = mealsCount;
+        document.getElementById('stat-water').textContent = waterCount;
+        document.getElementById('stat-cooked').textContent = cookedCount;
+        document.getElementById('stat-outside').textContent = outsideCount;
+
+        const notesCard = document.getElementById('monthly-outside-notes-card');
+        const notesList = document.getElementById('monthly-outside-notes-list');
+        if (outsideNotes.length > 0) {
+          notesCard.classList.remove('hidden');
+          notesList.innerHTML = outsideNotes.map(item => `
+            <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-terracotta-50/50 border border-terracotta-100">
+              <span class="text-xs font-semibold text-terracotta-600 whitespace-nowrap mt-0.5">${item.dateKey.slice(5)}</span>
+              <span class="text-slateink-700">${item.note.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+            </li>
+          `).join('');
+        } else {
+          notesCard.classList.add('hidden');
+          notesList.innerHTML = '';
+        }
+
+        const mRec = getMonthRecord(selectedMonth);
+        ['rushed', 'patience', 'adjustment'].forEach(field => {
+          const el = document.getElementById(`reflect-${field}`);
+          if (document.activeElement !== el) el.value = mRec[field] || '';
+        });
+      }
+
+      // Build responsive SVG bar chart
+      function renderSvgBarChart(containerId, items, maxVal, targetVal, colorHex = '#2F6B55') {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const barW = items.length <= 7 ? 32 : (items.length <= 14 ? 20 : 10);
+        const gap = items.length <= 7 ? 18 : (items.length <= 14 ? 10 : 5);
+        const padLeft = 10, padRight = 10, padTop = 18, padBottom = 26;
+        const chartH = 120;
+        const totalW = Math.max(300, padLeft + padRight + items.length * barW + (items.length - 1) * gap);
+        const totalH = padTop + chartH + padBottom;
+
+        const targetY = targetVal != null ? padTop + chartH - Math.min(1, targetVal / maxVal) * chartH : null;
+
+        const bars = items.map((item, i) => {
+          const x = padLeft + i * (barW + gap);
+          const ratio = maxVal > 0 ? Math.min(1, (item.value || 0) / maxVal) : 0;
+          const h = Math.max(item.value > 0 ? 4 : 2, ratio * chartH);
+          const y = padTop + chartH - h;
+          const fill = item.isRest ? '#E8DFCC' : (item.hit ? colorHex : '#BDD6CB');
+          const labelStep = items.length <= 14 ? 1 : 5;
+          const showLabel = i % labelStep === 0 || i === items.length - 1;
+          return `
+            <g>
+              <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${fill}">
+                <title>${item.tooltip}</title>
+              </rect>
+              ${showLabel ? `<text x="${x + barW / 2}" y="${padTop + chartH + 16}" text-anchor="middle" font-size="10" fill="#6F7C73">${item.label}</text>` : ''}
+            </g>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <svg viewBox="0 0 ${totalW} ${totalH}" class="w-full h-auto" style="min-width:${Math.min(totalW, 320)}px">
+            ${targetY != null ? `<line x1="${padLeft}" y1="${targetY}" x2="${totalW - padRight}" y2="${targetY}" stroke="#B4532A" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.7" />` : ''}
+            ${bars}
+          </svg>
+        `;
+      }
+
+      function renderHealthView() {
+        const uInfo = USERS[activeUser];
+        const uData = getUserData(activeUser);
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+
+        const waterTarget = uInfo.waterTarget;
+        document.getElementById('health-water-target-note').textContent = `Daily target: ${waterTarget} L`;
+        document.getElementById('health-gym-chart-title').textContent = USERS.me.workout === 'home' ? 'Home Workouts' : 'Gym Sessions';
+        document.getElementById('health-kpi-gym-label').textContent = USERS.me.workout === 'home' ? 'Home Workouts' : 'Gym Sessions';
+
+        const waterItems = [], gymItems = [], sleepItems = [], stepItems = [];
+        let totalWater = 0, waterHit = 0, gymDone = 0, sleepSum = 0, sleepCount = 0, sleepHit = 0, totalSteps = 0;
+
+        for (let i = healthRange - 1; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(d.getDate() - i);
+          const key = formatDateKey(d);
+          const rec = uData.daily[key] || {};
+          const lbl = healthRange <= 7 ? d.toLocaleDateString('en-US', { weekday: 'short' }) : `${d.getMonth() + 1}/${d.getDate()}`;
+          const isRest = isWeekendDate(d);
+
+          const wVal = Number(rec.waterLiters || (rec.water ? waterTarget : 0));
+          totalWater += wVal;
+          const wHit = wVal >= waterTarget;
+          if (wHit) waterHit++;
+          waterItems.push({ label: lbl, value: wVal, hit: wHit, tooltip: `${key}: ${wVal} L` });
+
+          const gDone = Boolean(rec.gym);
+          if (gDone) gymDone++;
+          gymItems.push({ label: lbl, value: isRest ? 0.25 : (gDone ? 1 : 0), hit: gDone, isRest, tooltip: `${key}: ${isRest ? 'Rest day' : (gDone ? 'Done' : 'Missed')}` });
+
+          const sVal = Number(rec.sleepHours || (rec.sleepWindDown ? 7.5 : 0));
+          if (sVal > 0) { sleepSum += sVal; sleepCount++; }
+          const sHit = sVal >= 7;
+          if (sHit) sleepHit++;
+          sleepItems.push({ label: lbl, value: sVal, hit: sHit, tooltip: `${key}: ${sVal} hrs` });
+
+          const stVal = Number(rec.steps || (rec.dailyWalk ? 5000 : 0));
+          totalSteps += stVal;
+          stepItems.push({ label: lbl, value: stVal, hit: stVal >= 5000, tooltip: `${key}: ${stVal.toLocaleString()} steps` });
+        }
+
+        document.getElementById('health-kpi-water').textContent = `${totalWater.toFixed(1)} L`;
+        document.getElementById('health-kpi-gym').textContent = `${gymDone}`;
+        document.getElementById('health-kpi-sleep').textContent = sleepCount ? `${(sleepSum / sleepCount).toFixed(1)} h` : '0 h';
+
+        document.getElementById('health-water-days-hit').textContent = `${waterHit} / ${healthRange} hit`;
+        document.getElementById('health-gym-days-hit').textContent = `${gymDone} done`;
+        document.getElementById('health-sleep-days-hit').textContent = `${sleepHit} nights`;
+        document.getElementById('health-steps-total').textContent = `${totalSteps.toLocaleString()} steps`;
+
+        renderSvgBarChart('chart-water', waterItems, 4, waterTarget, '#2F6B55');
+        renderSvgBarChart('chart-gym', gymItems, 1, null, '#2F6B55');
+        renderSvgBarChart('chart-sleep', sleepItems, 10, 7, '#2F6B55');
+        renderSvgBarChart('chart-steps', stepItems, 15000, 5000, '#2F6B55');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

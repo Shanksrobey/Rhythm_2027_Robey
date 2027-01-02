@@ -143,7 +143,9 @@
     .d-tile.low em, .d-marker.low em, .d-marker.high em { background:#F9E0D6; color:#8A3517; } .d-tile.mid em { background:#FBEFD0; color:#72520A; } .d-marker.none em { background:#F1ECDF; color:#5B655F; }
     .d-actions { text-align:right; } #h-targets summary { cursor:pointer; font-size:14px; font-weight:600; color:#2F6B55; padding:6px 0; }
     #h-target-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:12px; } #h-target-form input { display:block; width:100%; min-width:0; border:1px solid #E7DCCB; border-radius:10px; padding:8px; font-size:16px; }
-    #h-target-form .f-btn, #h-target-form p { grid-column:1/-1; }
+    #h-target-form .f-btn, #h-target-form p, #h-body-form .f-btn, #h-body-form p, #h-body-form .wide-field { grid-column:1/-1; }
+    #h-body-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:12px; } #h-target-form small { display:block; color:#6F7C73; }
+    #h-body-form input, #h-body-form select { display:block; width:100%; min-width:0; border:1px solid #E7DCCB; border-radius:10px; padding:8px; font-size:16px; background:#fff; }
     #a-insights { font-size:13px; } #a-insights li { position:relative; padding:4px 0 4px 20px; } #a-insights li::before { content:'!'; position:absolute; left:0; font-weight:700; color:#C4572F; } #a-insights li.good::before { content:'✓'; color:#2F6B55; }
     #a-foods { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } #a-foods span { font-size:12px; padding:3px 10px; border-radius:999px; background:#F1ECDF; overflow-wrap:anywhere; }
     .d-markers { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:8px; margin-bottom:8px; }
@@ -319,7 +321,7 @@
           <div class="d-split"><div id="h-kcal"></div><div id="h-macros"></div></div>
           <h4>Vitamins and minerals</h4><div class="d-tiles" id="h-micros"></div>
           <div class="d-actions"><button type="button" id="h-log-food" class="l-link">+ Log food</button></div>
-          <details id="h-targets"><summary>Edit my daily targets</summary><form id="h-target-form"></form></details>
+          <details id="h-targets"><summary>Set my daily targets</summary><form id="h-body-form"></form><p id="h-body-note" class="t-note" role="status"></p><h4>My targets</h4><form id="h-target-form"></form></details>
         </div>
         <div id="h-cards"><div class="track water" id="h-water"></div><div class="track sleep" id="h-sleep"></div></div>
         <button type="button" id="h-focus"></button>
@@ -397,6 +399,8 @@
           <form id="profile-form" class="stack">
             <label>Name <input id="p-name" maxlength="40" required></label>
             <label>Daily water target (litres) <input id="p-water" type="number" min="1" max="6" step="0.5" required></label>
+            <label>Age <input id="p-age" type="number" min="10" max="100" step="1"></label>
+            <label>Sex <select id="p-sex"><option value="">Choose</option><option value="male">Male</option><option value="female">Female</option></select></label>
             <label>Workout <select id="p-workout"><option value="gym">Gym</option><option value="home">Home workout</option></select></label>
             <button class="btn">Save</button>
           </form>
@@ -1728,6 +1732,8 @@
         document.getElementById('p-name').value = profile.name;
         document.getElementById('p-water').value = profile.water;
         document.getElementById('p-workout').value = profile.workout;
+        document.getElementById('p-age').value = body().age || '';
+        document.getElementById('p-sex').value = body().sex || '';
         renderPartnerBox();
       }
 
@@ -1744,6 +1750,9 @@
           e.preventDefault();
           profile = { name: document.getElementById('p-name').value.trim() || 'Me', water: Number(document.getElementById('p-water').value), workout: document.getElementById('p-workout').value };
           localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+          // Age and sex go with your synced records, so your other devices have them too
+          getUserData().monthly.body = { ...body(), age: Number(document.getElementById('p-age').value) || 0, sex: document.getElementById('p-sex').value };
+          saveState();
           applyProfile();
           updateUserPills();
           paint();
@@ -2618,6 +2627,88 @@
 
       const sumOf = items => field => amount(items, field);
 
+      const body = () => getUserData().monthly.body || {};
+      const ACTIVITY = [['1.2', 'Mostly sitting, little exercise'], ['1.375', 'Exercise 1–3 days a week'], ['1.55', 'Exercise 3–5 days a week'], ['1.725', 'Exercise 6–7 days a week']];
+      const GOALS = [['lose', 'Lose weight'], ['gain', 'Gain muscle'], ['maintain', 'Maintain my current muscle']];
+
+      // Mifflin-St Jeor for energy; protein per kg follows sports nutrition guidance
+      function suggestTargets({ age, sex, height, weight, activity, goal }) {
+        const resting = 10 * weight + 6.25 * height - 5 * age + (sex === 'male' ? 5 : -161);
+        const daily = resting * Number(activity);
+        const bmi = weight / (height / 100) ** 2;
+        const notes = [];
+        if (goal === 'lose' && bmi < 18.5) {
+          goal = 'maintain';
+          notes.push('Your weight is already on the low side for your height, so no calorie cut has been set. Please speak to a doctor before trying to lose weight.');
+        }
+        // Never suggest eating below what the body uses at rest
+        const floor = Math.max(resting, sex === 'male' ? 1500 : 1200);
+        const round = (n, to) => Math.round(n / to) * to;
+        const aim = goal === 'lose' ? daily - Math.min(500, daily * 0.2) : goal === 'gain' ? daily + 250 : daily;
+        const kcal = round(Math.max(aim, floor), 50);
+        // Above a BMI of 25, protein is worked out on the weight at BMI 25
+        const base = Math.min(weight, 25 * (height / 100) ** 2);
+        const inactive = Number(activity) < 1.3;
+        const perKg = inactive ? (goal === 'maintain' ? [0.8, 1.2] : [1.2, 1.6]) : (goal === 'maintain' ? [1.4, 1.6] : [1.6, 2.0]);
+        const span = (low, high, to = 5) => [round(low, to), round(high, to)];
+        const protein = span(base * perKg[0], base * perKg[1]);
+        const fat = span(kcal * 0.2 / 9, kcal * 0.3 / 9);
+        const middle = r => round((r[0] + r[1]) / 2, 5);
+        const carbsLeft = Math.max(0, (kcal - middle(protein) * 4 - kcal * 0.25) / 4);
+        const ranges = { kcal: [Math.max(round(floor, 50), kcal - 100), kcal + 100], protein, carbs: span(carbsLeft * 0.9, carbsLeft * 1.1), fat };
+        const fibre = Math.max(25, Math.round(kcal / 1000 * 14));
+        return { values: { kcal, protein: middle(protein), carbs: round(carbsLeft, 5), fat: round(kcal * 0.25 / 9, 5), fiber: fibre }, ranges, notes };
+      }
+
+      function renderBodyForm() {
+        const form = document.getElementById('h-body-form');
+        if (form.contains(document.activeElement)) return;
+        const saved = body();
+        form.textContent = '';
+        const field = (label, node, wide) => {
+          const wrap = el('label', label, wide ? 'wide-field' : '');
+          wrap.append(node); form.append(wrap);
+        };
+        const numberInput = (name, min, max, step) => {
+          const input = el('input');
+          Object.assign(input, { type: 'number', name, min, max, step, required: true, value: saved[name] || '' });
+          return input;
+        };
+        const select = (name, options) => {
+          const node = el('select');
+          node.name = name; node.required = true;
+          [['', 'Choose'], ...options].forEach(([value, text]) => { const o = el('option', text); o.value = value; node.append(o); });
+          node.value = saved[name] || '';
+          return node;
+        };
+        if (saved.age && saved.sex) form.append(el('p', `From your profile: ${saved.age} years, ${saved.sex}. Change these in Settings.`, 't-note'));
+        else {
+          field('Age', numberInput('age', 10, 100, 1));
+          field('Sex', select('sex', [['male', 'Male'], ['female', 'Female']]));
+        }
+        field('Height (cm)', numberInput('height', 100, 230, 'any'));
+        field('Weight (kg)', numberInput('weight', 30, 250, 'any'));
+        field('How active are you?', select('activity', ACTIVITY), true);
+        field('What are you trying to do?', select('goal', GOALS), true);
+        form.append(el('button', 'Work out my targets', 'f-btn'));
+      }
+
+      function applyBodyForm(event) {
+        event.preventDefault();
+        const note = document.getElementById('h-body-note');
+        const entered = Object.fromEntries(new FormData(event.target));
+        ['age', 'height', 'weight'].forEach(k => { if (k in entered) entered[k] = Number(entered[k]); });
+        const details = { ...body(), ...entered };
+        if (details.age < 18) { note.textContent = 'These formulas are for adults. Please ask a doctor or dietitian for targets.'; return; }
+        const { values, ranges, notes } = suggestTargets(details);
+        getUserData().monthly.body = { ...details, ranges };
+        getUserData().monthly.targets = { ...targets(), ...values };
+        saveState();
+        document.activeElement.blur();
+        renderHomeNutrition();
+        note.textContent = [...notes, 'Targets set. Adjust any number below and save.'].join(' ');
+      }
+
       function renderHomeNutrition() {
         const items = (getUserData().daily[formatDateKey(new Date())]?.foodLog || []).flatMap(e => e.items);
         const goal = targets(), kcal = amount(items, 'kcal');
@@ -2626,6 +2717,7 @@
         document.getElementById('h-kcal').replaceChildren(donut(kcal / goal.kcal * 100, `${Math.round(kcal)}`, `of ${goal.kcal} kcal`));
         macroBars(document.getElementById('h-macros'), sumOf(items));
         microTiles(document.getElementById('h-micros'), sumOf(items));
+        renderBodyForm();
         const form = document.getElementById('h-target-form');
         if (form.contains(document.activeElement)) return;
         form.textContent = '';
@@ -2634,9 +2726,11 @@
           const input = el('input');
           input.type = 'number'; input.min = 0; input.max = 10000; input.value = goal[field]; input.name = field;
           wrap.append(input);
+          const range = body().ranges?.[field];
+          if (range) wrap.append(el('small', `Suggested ${range[0]}–${range[1]}`));
           form.append(wrap);
         });
-        form.append(el('button', 'Save targets', 'f-btn'), el('p', 'Starting values are general adult figures. Change them to suit you, ideally with a dietitian or doctor.', 't-note'));
+        form.append(el('button', 'Save targets', 'f-btn'), el('p', 'These are estimates for healthy adults, not medical advice. If you are pregnant or breastfeeding, or have a kidney, thyroid, heart or blood sugar concern, check them with a doctor or dietitian.', 't-note'));
       }
 
       let foodDate = new Date(); foodDate.setHours(12, 0, 0, 0);
@@ -2873,6 +2967,7 @@
         document.getElementById('f-back').addEventListener('click', () => { setFoodAdding(false); switchView('home'); });
         document.getElementById('f-show-journal').addEventListener('click', () => setFoodAdding(false));
         document.getElementById('f-edit').addEventListener('click', () => setJournalEditing(!document.getElementById('f-log').classList.contains('editing')));
+        document.getElementById('h-body-form').addEventListener('submit', applyBodyForm);
         document.getElementById('h-target-form').addEventListener('submit', e => {
           e.preventDefault();
           const data = new FormData(e.target);

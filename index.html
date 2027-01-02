@@ -2962,11 +2962,92 @@
         return { name: known ? known[0] : label, value: number(value[1]), unit, low, high };
       }
 
+      // Some lab fonts lose dashes and brackets: they come through as NUL characters
+      const tidyText = t => t.replace(/\s+/g, ' ').replace(/ ?\/ ?/g, '/').replace(/ ([²³])/g, '$1').replace(/ - /g, '-').replace(/\b(B|T|HbA) (\d+)\b/g, '$1$2').replace(/HbA1 C\b/g, 'HbA1C').replace(/ ,/g, ',').replace(/\( /g, '(').replace(/ \)/g, ')').trim();
+      // A short run with two capitals (or Hb) between lost characters was in brackets; the rest were dashes
+      const mendName = t => tidyText(t.replace(/\u0000\s*([A-Z][^()]{0,11}?)\s*\u0000(?!\w)/g, (all, inner) => /[A-Z].*[A-Z0-9]|^Hb/.test(inner) ? `(${inner.replace(/\u0000/g, '-')})` : all).replace(/\u0000/g, '-'));
+      const mendRange = t => t.replace(/(\d)\s*\u0000\s*(?=\d)/g, '$1-').replace(/\u0000/g, ' ').replace(/\s+/g, ' ').trim();
+
+      function readRange(text) {
+        // A lone number may have lost its < or > sign in the file, so it is left for the reader to fill in
+        const labelled = text.match(/\b(?:normal|sufficient|optimal|desirable)\b\s*:?\s*([^a-z]*(?:up ?to|less than|more than)?[^a-z]*)/i);
+        // A list of categories with no "normal" one (for example screening indices) has no range to compare with
+        if (!labelled && /[a-z]{3,}\s*:/i.test(text)) return { low: null, high: null };
+        const t = (labelled ? labelled[1] : text).replace(/[–—]/g, '-').replace(/,/g, '');
+        const between = t.match(/(\d+(?:\.\d+)?)\s*(?:-|\bto\b)\s*(\d+(?:\.\d+)?)/);
+        if (between) return { low: Number(between[1]), high: Number(between[2]) };
+        const above = t.match(/(?:>\s*=?|=\s*>|≥|⇒|\bmore than\b|\bgreater than\b)\s*(\d+(?:\.\d+)?)/i);
+        if (above) return { low: Number(above[1]), high: null };
+        const below = t.match(/(?:<\s*=?|≤|\bup ?to\b|\bless than\b)\s*(\d+(?:\.\d+)?)/i);
+        return { low: null, high: below ? Number(below[1]) : null };
+      }
+
+      // Reports laid out in columns: Test, Result, (Unit), Reference range, (Past results)
+      function parseTable(pages) {
+        const found = [];
+        pages.forEach(rows => {
+          let col = null, open = null;
+          const close = () => {
+            if (!open) return;
+            const name = mendName(open.name.join(' '));
+            if (/[a-z]{2}/i.test(name)) found.push({ name, value: open.value, unit: tidyText(mendRange(open.unit.join(' '))), ...readRange(mendRange(open.range.join(' '))) });
+            open = null;
+          };
+          rows.forEach(row => {
+            const at = re => row.find(i => re.test(i.str.trim()));
+            const result = at(/^(result|value|observed)/i), ref = at(/^(biological|bio\b|bio\.|reference|ref\b|ref\.|normal)/i);
+            if (result && ref && ref.x > result.x) {
+              close();
+              const unit = at(/^units?$/i), past = at(/^(past|previous)/i);
+              col = { result: result.x - 25, unit: unit ? unit.x - 15 : null, unitFirst: unit && unit.x < ref.x, ref: ref.x - 15, end: past ? past.x - 45 : Infinity };
+              return;
+            }
+            if (!col) return;
+            const text = row.map(i => i.str).join(' ');
+            if (/^\s*(page \d|approved by|reviewed by|clinical significance|doctor|important|interpretation|comments?\b|note\b|remarks?\b)/i.test(text)) { close(); return; }
+            const inUnit = i => col.unit !== null && i.x >= col.unit && (col.unitFirst ? i.x < col.ref : i.x < col.end);
+            const name = row.filter(i => i.x < col.result);
+            const value = row.filter(i => i.x >= col.result && i.x < (col.unitFirst ? col.unit : col.ref)).map(i => i.str).join('').trim();
+            const range = row.filter(i => i.x >= col.ref && i.x < col.end && !inUnit(i));
+            const units = row.filter(inUnit);
+            const size = list => Math.max(0, ...list.map(i => i.h));
+            const join = list => list.map(i => i.str).join(' ');
+            if (value) {
+              close();
+              const number_ = value.match(/^[<>]?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:[HL*])?$/);
+              if (number_ && name.length) open = { name: [join(name)], value: number(number_[1]), range: [join(range)], unit: units.length ? [join(units)] : [], nameSize: size(name), rangeSize: size(range) };
+              return;
+            }
+            if (!open) return;
+            if (name.length) {
+              // Same size as the test name: the name wraps. Larger: a new section heading. Smaller: the method.
+              if (size(name) > open.nameSize + 0.8) { close(); return; }
+              if (size(name) > open.nameSize - 0.8) open.name.push(join(name));
+            }
+            if (range.length) {
+              if (col.unit === null && size(range) < open.rangeSize - 0.8) open.unit.push(join(range));
+              else open.range.push(join(range));
+            }
+            if (units.length) open.unit.push(join(units));
+          });
+          close();
+        });
+        return found;
+      }
+
+      function testDate(lines) {
+        for (const line of lines) {
+          const m = line.replace(/\u0000/g, ' ').match(/\b(?:collected|collection date|sample date|reported)\b\D{0,12}(\d{1,2})[\/-](\d{1,2})[\/-](20\d\d)/i);
+          if (m && m[2] <= 12) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        }
+        return null;
+      }
+
       async function readPdf(file) {
         const pdfjs = await import(PDFJS + 'pdf.min.mjs');
         pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
         const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-        const lines = [];
+        const lines = [], pages = [];
         for (let n = 1; n <= pdf.numPages; n++) {
           const content = await (await pdf.getPage(n)).getTextContent();
           const rows = [];
@@ -2974,11 +3055,13 @@
             const x = i.transform[4], y = i.transform[5];
             let row = rows.find(r => Math.abs(r.y - y) < 3);
             if (!row) rows.push(row = { y, parts: [] });
-            row.parts.push({ x, str: i.str });
+            row.parts.push({ x, str: i.str, h: i.height });
           });
-          rows.sort((a, b) => b.y - a.y).forEach(r => lines.push(r.parts.sort((a, b) => a.x - b.x).map(p => p.str).join(' ')));
+          const sorted = rows.sort((a, b) => b.y - a.y).map(r => r.parts.sort((a, b) => a.x - b.x));
+          pages.push(sorted);
+          sorted.forEach(parts => lines.push(parts.map(p => p.str).join(' ')));
         }
-        return lines;
+        return { lines, pages };
       }
 
       const toDataUrl = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
@@ -2995,16 +3078,22 @@
             reportStatus('Reading your report...');
             try {
               const seen = new Set();
-              (await readPdf(file)).map(parseReportLine).filter(Boolean).forEach(row => {
+              const { lines, pages } = await readPdf(file);
+              labDraft.date = testDate(lines);
+              let rows = parseTable(pages);
+              // No column headings found: fall back to reading line by line
+              if (rows.length < 3) rows = lines.map(line => parseReportLine(mendRange(line))).filter(Boolean);
+              rows.forEach(row => {
                 if (!seen.has(row.name.toLowerCase())) { seen.add(row.name.toLowerCase()); labDraft.rows.push(row); }
               });
-              reportStatus(labDraft.rows.length ? `Found ${labDraft.rows.length} markers. The reader can miss or misread lines.` : 'Could not read any values. This may be a scan: add them by hand.');
+              const blank = labDraft.rows.filter(r => r.low === null && r.high === null).map(r => r.name);
+              reportStatus(labDraft.rows.length ? `Found ${labDraft.rows.length} markers. Check them against your report before saving.${blank.length ? ` No range read for: ${blank.join('; ')}.` : ''}` : 'Could not read any values. This may be a scan: add them by hand.');
             } catch (err) {
               console.error(err);
               reportStatus('Could not read this PDF. You can still add values by hand and save the file.');
             }
           } else reportStatus('Photos are stored but not read. Add the values by hand, or upload the PDF instead.');
-          document.getElementById('l-date').value = formatDateKey(new Date());
+          document.getElementById('l-date').value = labDraft.date || formatDateKey(new Date());
           renderLabDraft();
         } catch (err) {
           console.error(err);

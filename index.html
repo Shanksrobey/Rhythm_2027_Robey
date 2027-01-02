@@ -74,6 +74,20 @@
     .ms-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
     .ms-chip { font-size:12px; padding:3px 9px; border-radius:999px; border:1px solid #E7DCCB; color:#6F7C73; }
     .ms-chip.done { background:#2F6B55; border-color:#2F6B55; color:#fff; }
+    #h-switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:12px; background:#F1ECDF; border-radius:999px; }
+    #h-switch button { min-height:40px; border-radius:999px; font-size:14px; font-weight:600; color:#4A5A50; }
+    #h-switch button[aria-pressed="true"] { background:#2F6B55; color:#fff; }
+    #h-part-trends .hcard { margin-bottom:12px; }
+    .t-note { font-size:13px; color:#6F7C73; margin:4px 0; }
+    #t-bars { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; align-items:end; margin-top:10px; text-align:center; }
+    #t-bars div { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; }
+    #t-bars span { width:70%; min-height:3px; border-radius:6px 6px 2px 2px; background:#2F6B55; } #t-bars .today span { background:#8FB5A5; }
+    #t-bars em { font-style:normal; font-size:11px; color:#4A4F47; } #t-bars small { font-size:11px; color:#6F7C73; }
+    #t-habits li { display:grid; grid-template-columns:1fr auto; gap:6px 10px; padding:10px 0; border-top:1px solid #EFE7D8; font-size:14px; } #t-habits li:first-child { border-top:0; }
+    .t-name { min-width:0; overflow-wrap:anywhere; }
+    .t-dots { grid-column:1/-1; display:grid; grid-template-columns:repeat(7,18px); justify-content:space-between; }
+    .t-dots i { width:18px; height:18px; border-radius:50%; font-style:normal; font-size:12px; line-height:18px; text-align:center; color:#9AA39C; }
+    .t-dots i.done { background:#2F6B55; } .t-dots i.missed { border:2px solid #D9CDB8; }
     /* Mobile PWA safe-area & standalone polish */
     body {
       padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
@@ -231,9 +245,19 @@
 
       <!-- ==================== DAILY VIEW ==================== -->
             <section id="view-home" class="view-panel">
+        <div id="h-switch" role="group" aria-label="Home sections">
+          <button type="button" data-part="today" aria-pressed="true">Today</button>
+          <button type="button" data-part="trends" aria-pressed="false">Trends</button>
+        </div>
+        <div id="h-part-today">
         <button type="button" id="h-focus"></button>
         <div id="h-tiles"></div>
         <div id="h-cards"><div class="track water" id="h-water"></div><div class="track sleep" id="h-sleep"></div></div>
+        </div>
+        <div id="h-part-trends" class="hidden">
+          <div class="hcard"><h3>Last 7 days</h3><p id="t-summary" class="t-note"></p><div id="t-bars"></div></div>
+          <div class="hcard"><h3>Habit by habit</h3><ul id="t-habits"></ul><p class="t-note">Filled: done. Outline: not done. Dash: not counted.</p></div>
+        </div>
       </section>
 
       <section id="view-us" class="view-panel hidden">
@@ -1402,7 +1426,64 @@
         card.onclick = () => switchView(next || !todo ? 'daily' : 'weekly');
       }
 
+      function renderTrends() {
+        const noon = new Date(); noon.setHours(12, 0, 0, 0);
+        const todayKey = formatDateKey(noon);
+        const daily = state.users.me.daily;
+        // Tracking starts on the first day of 2027 with anything ticked
+        const first = Object.keys(daily).filter(k => k >= '2027-01-01' && HABIT_LIST.some(h => daily[k][h.key])).sort()[0] || todayKey;
+        const dayAt = back => {
+          const d = new Date(noon); d.setDate(d.getDate() - back);
+          const key = formatDateKey(d), rec = daily[key] || {};
+          const tracked = key >= first && key <= todayKey && !rec.graceDay;
+          const list = habitsFor(d, rec);
+          return { d, key, rec, list, tracked, isToday: key === todayKey, pct: tracked ? Math.round(list.filter(h => rec[h.key]).length / list.length * 100) : null };
+        };
+        const days = [6, 5, 4, 3, 2, 1, 0].map(dayAt);
+        const average = set => {
+          const done = set.filter(x => x.tracked && !x.isToday);
+          return done.length ? { pct: Math.round(done.reduce((n, x) => n + x.pct, 0) / done.length), n: done.length } : null;
+        };
+        const now = average(days), before = average([13, 12, 11, 10, 9, 8, 7].map(dayAt));
+        const diff = now && before ? now.pct - before.pct : null;
+        document.getElementById('t-summary').textContent = !now ? 'Your trend appears after your first full day.'
+          : `Average ${now.pct}% over ${now.n} finished day${now.n > 1 ? 's' : ''}.` + (diff === null ? '' : diff ? ` ${diff > 0 ? 'Up' : 'Down'} ${Math.abs(diff)} point${Math.abs(diff) > 1 ? 's' : ''} on the week before.` : ' Same as the week before.');
+
+        const short = x => x.isToday ? 'Today' : x.d.toLocaleDateString('en-US', { weekday: 'short' });
+        const bars = document.getElementById('t-bars');
+        bars.textContent = '';
+        days.forEach(x => {
+          const col = el('div', '', x.isToday ? 'today' : '');
+          const bar = el('span');
+          bar.style.height = `${(x.pct || 0) * 0.9}px`;
+          col.append(el('em', x.pct === null ? '–' : `${x.pct}%`), bar, el('small', short(x)));
+          bars.append(col);
+        });
+
+        const list = document.getElementById('t-habits');
+        list.textContent = '';
+        HABIT_LIST.forEach(h => {
+          let done = 0, total = 0;
+          const dots = el('span', '', 't-dots');
+          days.forEach(x => {
+            const counts = x.tracked && x.list.some(y => y.key === h.key);
+            const ok = counts && Boolean(x.rec[h.key]);
+            const pending = counts && x.isToday && !ok;
+            if (ok) done++;
+            if (counts && !pending) total++;
+            const dot = el('i', counts ? '' : '–', ok ? 'done' : counts ? 'missed' : 'off');
+            dot.title = `${short(x)}: ${ok ? 'done' : pending ? 'not done yet' : counts ? 'missed' : 'not counted'}`;
+            dots.append(dot);
+          });
+          const name = h.key === 'gym' && USERS.me.workout === 'home' ? 'Home Workout' : h.label;
+          const li = el('li');
+          li.append(el('span', name, 't-name'), el('b', total ? `${done}/${total}` : '–'), dots);
+          list.append(li);
+        });
+      }
+
       function renderHomeView() {
+        renderTrends();
         const week = lastSevenDays();
         const today = state.users.me.daily[formatDateKey(new Date())] || {};
         const target = USERS.me.waterTarget;
@@ -1905,6 +1986,10 @@
 
         bindEvents();
         bindTodos();
+        document.querySelectorAll('#h-switch button').forEach(btn => btn.addEventListener('click', () => {
+          document.querySelectorAll('#h-switch button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+          ['today', 'trends'].forEach(part => document.getElementById(`h-part-${part}`).classList.toggle('hidden', part !== btn.dataset.part));
+        }));
         document.querySelectorAll('[data-milestone]').forEach(input => {
           input.addEventListener('change', () => {
             getWeekRecord(getWeekKey(selectedWeekStart))[input.dataset.milestone] = input.checked;

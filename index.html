@@ -103,6 +103,15 @@
     #f-micros li { display:grid; grid-template-columns:1fr auto; gap:4px 8px; font-size:13px; padding:6px 0; }
     #f-micros i { grid-column:1/-1; display:block; height:6px; border-radius:3px; background:#EFE7D8; overflow:hidden; } #f-micros u { display:block; height:100%; background:#2F6B55; text-decoration:none; }
     #f-log li { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #EFE7D8; font-size:14px; overflow-wrap:anywhere; } #f-log li:first-child { border-top:0; } #f-log strong, #f-log span { display:block; }
+    .f-switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:12px; background:#F1ECDF; border-radius:999px; }
+    .f-switch button { min-height:40px; border-radius:999px; font-size:14px; font-weight:600; color:#4A5A50; } .f-switch button[aria-pressed="true"] { background:#2F6B55; color:#fff; }
+    #a-summary { font-size:14px; } #a-foods li { display:flex; justify-content:space-between; gap:8px; font-size:14px; padding:5px 0; border-top:1px solid #EFE7D8; overflow-wrap:anywhere; } #a-foods li:first-child { margin-top:8px; }
+    #a-micros li { display:grid; grid-template-columns:1fr auto; gap:4px 8px; font-size:14px; padding:9px 0; }
+    #a-micros em { font-style:normal; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; background:#DDEBE4; color:#1F4A3A; }
+    #a-micros i { grid-column:1/-1; display:block; height:6px; border-radius:3px; background:#EFE7D8; overflow:hidden; } #a-micros u { display:block; height:100%; background:#2F6B55; text-decoration:none; }
+    #a-micros small { grid-column:1/-1; font-size:12px; color:#6F7C73; }
+    #a-micros .low em { background:#F9E0D6; color:#8A3517; } #a-micros .low u { background:#C4572F; }
+    #a-micros .mid em { background:#FBEFD0; color:#72520A; } #a-micros .mid u { background:#D39B2A; }
     /* Mobile PWA safe-area & standalone polish */
     body {
       padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
@@ -276,6 +285,8 @@
       </section>
 
       <section id="view-food" class="view-panel hidden">
+        <div id="f-switch" class="f-switch" role="group" aria-label="Food sections"><button type="button" data-fpart="journal" aria-pressed="true">Journal</button><button type="button" data-fpart="analysis" aria-pressed="false">Analysis</button></div>
+        <div id="f-part-journal">
         <div class="f-date"><button type="button" data-fday="-1" aria-label="Previous day">‹</button><strong id="f-date"></strong><button type="button" data-fday="1" aria-label="Next day">›</button></div>
         <div class="hcard">
           <h3>Add food</h3>
@@ -294,6 +305,12 @@
         </div>
         <div class="hcard"><h3>Day total</h3><p id="f-total"></p><p id="f-macros" class="t-note"></p><ul id="f-micros"></ul><p class="t-note">Photo figures are estimates. Percentages use general adult reference values, not personal targets.</p></div>
         <div class="hcard"><h3>Journal</h3><ul id="f-log"></ul></div>
+        </div>
+        <div id="f-part-analysis" class="hidden">
+          <div class="f-switch"><button type="button" data-frange="7" aria-pressed="true">Last 7 days</button><button type="button" data-frange="30" aria-pressed="false">Last 30 days</button></div>
+          <div class="hcard"><h3>Overview</h3><p id="a-summary"></p><ul id="a-foods"></ul></div>
+          <div class="hcard"><h3>Vitamins and minerals</h3><ul id="a-micros"></ul><p class="t-note">Daily average compared with general adult reference values. Needs differ by sex, age and health (men usually need less iron than shown). A low figure can mean food was not logged. It is not a diagnosis: a doctor can check levels such as B12, vitamin D or iron with a blood test.</p></div>
+        </div>
       </section>
 
       <section id="view-us" class="view-panel hidden">
@@ -2523,7 +2540,66 @@
         });
       }
 
+      // Common food sources, shown beside anything that looks low
+      const SOURCES = { vitA: 'carrot, pumpkin, spinach, sweet potato', vitC: 'guava, amla, orange, capsicum', vitD: 'sunlight, eggs, oily fish, fortified milk',
+        vitB12: 'milk, curd, paneer, eggs, fish, meat, fortified foods', folate: 'dal, chickpeas, leafy greens', calcium: 'milk, curd, paneer, ragi, sesame',
+        iron: 'leafy greens, dal, rajma, ragi, meat', magnesium: 'nuts, seeds, whole grains, beans', potassium: 'banana, coconut water, potato, beans', zinc: 'nuts, seeds, chickpeas, eggs, meat' };
+      let foodRange = 7;
+
+      function renderFoodAnalysis() {
+        const daily = getUserData().daily;
+        const days = [];
+        for (let i = 0; i < foodRange; i++) {
+          const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+          const items = (daily[formatDateKey(d)]?.foodLog || []).flatMap(e => e.items);
+          if (items.length) days.push(items);
+        }
+        // Only days with photo or description analysis have vitamin data
+        const analysed = days.map(items => items.filter(it => !it.byHand)).filter(items => items.length);
+        const average = (set, field) => set.reduce((n, items) => n + amount(items, field), 0) / set.length;
+
+        const summary = document.getElementById('a-summary');
+        const foods = document.getElementById('a-foods');
+        const micros = document.getElementById('a-micros');
+        foods.textContent = '';
+        micros.textContent = '';
+        summary.textContent = !days.length ? `No food logged in the last ${foodRange} days.`
+          : `${days.length} of ${foodRange} days logged. Average ${Math.round(average(days, 'kcal'))} kcal on a logged day.`
+            + (analysed.length ? ` Protein ${tidy(average(analysed, 'protein'))} g, carbs ${tidy(average(analysed, 'carbs'))} g, fat ${tidy(average(analysed, 'fat'))} g.` : '');
+
+        const counts = new Map();
+        days.flat().forEach(it => {
+          const key = it.name.trim().toLowerCase();
+          counts.set(key, { name: it.name, n: (counts.get(key)?.n || 0) + 1 });
+        });
+        [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 6).forEach(f => {
+          const li = el('li');
+          li.append(el('span', f.name), el('b', `${f.n}×`));
+          foods.append(li);
+        });
+
+        if (!analysed.length) {
+          micros.append(el('li', APPCHECK_SITE_KEY ? 'Log food from a photo or description to see this.'
+            : 'This needs photo analysis to be switched on. Food added by hand only records calories.', 't-note'));
+          return;
+        }
+        const rows = MICROS.map(([field, label, unit, ref]) => ({ field, label, unit, value: average(analysed, field), pct: average(analysed, field) / ref * 100 }))
+          .sort((a, b) => a.pct - b.pct);
+        rows.forEach(r => {
+          const level = r.pct >= 80 ? ['ok', 'Enough'] : r.pct >= 50 ? ['mid', 'A bit low'] : ['low', 'Low'];
+          const li = el('li');
+          const bar = el('i'), fill = el('u');
+          fill.style.width = `${Math.min(100, r.pct)}%`;
+          bar.append(fill);
+          li.className = level[0];
+          li.append(el('span', r.label), el('em', level[1]), bar, el('small', `${tidy(r.value)} ${r.unit} a day · ${Math.round(r.pct)}%`
+            + (level[0] === 'ok' ? '' : `. Found in ${SOURCES[r.field]}.`)));
+          micros.append(li);
+        });
+      }
+
       function renderFoodView() {
+        renderFoodAnalysis();
         const isToday = formatDateKey(foodDate) === formatDateKey(new Date());
         document.getElementById('f-date').textContent = isToday ? 'Today' : foodDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
         const on = Boolean(APPCHECK_SITE_KEY);
@@ -2620,6 +2696,16 @@
       }
 
       function bindFood() {
+        document.querySelectorAll('[data-fpart]').forEach(b => b.addEventListener('click', () => {
+          document.querySelectorAll('[data-fpart]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          ['journal', 'analysis'].forEach(part => document.getElementById(`f-part-${part}`).classList.toggle('hidden', part !== b.dataset.fpart));
+          renderFoodView();
+        }));
+        document.querySelectorAll('[data-frange]').forEach(b => b.addEventListener('click', () => {
+          foodRange = Number(b.dataset.frange);
+          document.querySelectorAll('[data-frange]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          renderFoodAnalysis();
+        }));
         document.querySelectorAll('[data-fday]').forEach(b => b.addEventListener('click', () => { foodDate.setDate(foodDate.getDate() + Number(b.dataset.fday)); renderFoodView(); }));
         document.getElementById('f-photo').addEventListener('change', async e => {
           const file = e.target.files[0];

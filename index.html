@@ -403,6 +403,8 @@
                   <button type="button" data-meal="lunch" class="meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-white border-cream-200 text-slateink-500"><span class="meal-dot w-2 h-2 rounded-full bg-cream-300"></span>Lunch</button>
                   <button type="button" data-meal="dinner" class="meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-white border-cream-200 text-slateink-500"><span class="meal-dot w-2 h-2 rounded-full bg-cream-300"></span>Dinner</button>
                   <button type="button" id="meals-na" aria-pressed="false" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 bg-white border-cream-200 text-slateink-500">Not following / N/A</button>
+                  <button type="button" id="meals-part" aria-pressed="false" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 bg-white border-cream-200 text-slateink-500">Partially followed</button>
+                  <input type="text" id="meals-note" maxlength="200" aria-label="Comment on your 3-meal diet" placeholder="Add a comment, e.g. had a snack at 4pm" class="hidden w-full rounded-lg bg-white border border-cream-200 px-3 py-2 text-sm" />
                 </div>
               </div>
 
@@ -1416,7 +1418,7 @@
         const open = () => { selectedDate = new Date(); selectedDate.setHours(12, 0, 0, 0); switchView('daily'); };
         [['bible', 'Bible study', yes(today.bible), open],
           ['gym', USERS.me.workout === 'home' ? 'Home workout' : 'Gym', rest || today.gymRest ? 'Rest day' : yes(today.gym), open],
-          ['mealsAll', '3 meals', today.mealsNA ? 'N/A' : `${Object.values(today.meals || {}).filter(Boolean).length} of 3`, open],
+          ['mealsAll', '3 meals', today.mealsNA ? 'N/A' : today.mealsPartial ? 'Partly' : `${Object.values(today.meals || {}).filter(Boolean).length} of 3`, open],
           ['water', 'Water', `${water} L`, jump('h-water')],
           ['sugarFree', 'Sugar-free', yes(today.sugarFree), open],
           ['sleepWindDown', 'Sleep', `${sleep} hrs`, jump('h-sleep')],
@@ -2028,6 +2030,7 @@
 
             if (key === 'gym') rec.gymRest = false;
             if (key === 'mealsAll') {
+              rec.mealsPartial = false;
               rec.mealsNA = false;
               rec.meals = { breakfast: e.target.checked, lunch: e.target.checked, dinner: e.target.checked };
             }
@@ -2098,6 +2101,20 @@
           renderDailyView();
         });
 
+        document.getElementById('meals-part').addEventListener('click', () => {
+          const rec = getDayRecord(formatDateKey(selectedDate));
+          const m = rec.meals || {};
+          rec.mealsPartial = !rec.mealsPartial;
+          if (rec.mealsPartial) rec.mealsNA = false;
+          rec.mealsAll = !rec.mealsPartial && Boolean(m.breakfast && m.lunch && m.dinner);
+          saveState();
+          renderDailyView();
+        });
+        document.getElementById('meals-note').addEventListener('input', (e) => {
+          getDayRecord(formatDateKey(selectedDate)).mealsNote = e.target.value;
+          saveState();
+        });
+
         // Meal Sub-toggles
         document.querySelectorAll('.meal-pill').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2107,7 +2124,7 @@
             if (!rec.meals) rec.meals = { breakfast: false, lunch: false, dinner: false };
             rec.meals[meal] = !rec.meals[meal];
             rec.mealsNA = false;
-            rec.mealsAll = Boolean(rec.meals.breakfast && rec.meals.lunch && rec.meals.dinner);
+            rec.mealsAll = Boolean(!rec.mealsPartial && rec.meals.breakfast && rec.meals.lunch && rec.meals.dinner);
             saveState();
             renderDailyView();
           });
@@ -2117,6 +2134,7 @@
           const rec = getDayRecord(formatDateKey(selectedDate));
           rec.mealsNA = !rec.mealsNA;
           if (rec.mealsNA) {
+            rec.mealsPartial = false;
             rec.meals = { breakfast: false, lunch: false, dinner: false };
             rec.mealsAll = false;
           }
@@ -2406,6 +2424,13 @@
         restBtn.setAttribute('aria-pressed', String(Boolean(rec.gymRest)));
         restBtn.className = `mt-2 px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 ${isWeekend ? 'hidden ' : ''}${rec.gymRest ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-cream-200 text-slateink-500'}`;
 
+        const partBtn = document.getElementById('meals-part');
+        partBtn.setAttribute('aria-pressed', String(Boolean(rec.mealsPartial)));
+        partBtn.className = `px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 ${rec.mealsPartial ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-cream-200 text-slateink-500'}`;
+        const mealsNote = document.getElementById('meals-note');
+        mealsNote.classList.toggle('hidden', !(rec.mealsPartial || rec.mealsNote));
+        if (document.activeElement !== mealsNote) mealsNote.value = rec.mealsNote || '';
+
         // Sync Checkboxes
         document.querySelectorAll('[data-habit]').forEach(input => {
           const key = input.dataset.habit;
@@ -2593,8 +2618,14 @@
                 done ? 'bg-sage-500 text-white shadow-sm' : 'bg-cream-100 text-transparent hover:bg-cream-200 border border-cream-200'
               }`;
               btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
+              if (habit.key === 'mealsAll' && rec.mealsPartial) {
+                btn.innerHTML = '<span class="text-[10px] font-medium">Part</span>';
+                btn.classList.remove('text-transparent');
+                btn.title = rec.mealsNote || 'Partially followed';
+              }
               btn.addEventListener('click', () => {
                 const targetRec = getDayRecord(dKey);
+                if (habit.key === 'mealsAll') targetRec.mealsPartial = false;
                 targetRec[habit.key] = !targetRec[habit.key];
                 if (habit.key === 'mealsAll') {
                   targetRec.meals = {

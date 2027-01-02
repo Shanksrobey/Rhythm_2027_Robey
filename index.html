@@ -88,6 +88,21 @@
     .t-dots { grid-column:1/-1; display:grid; grid-template-columns:repeat(7,18px); justify-content:space-between; }
     .t-dots i { width:18px; height:18px; border-radius:50%; font-style:normal; font-size:12px; line-height:18px; text-align:center; color:#9AA39C; }
     .t-dots i.done { background:#2F6B55; } .t-dots i.missed { border:2px solid #D9CDB8; }
+    #view-food .hcard { margin-bottom:12px; }
+    .f-date { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; } .f-date button { width:44px; height:44px; border-radius:12px; background:#F1ECDF; font-size:22px; }
+    #view-food input:not([type=file]), #view-food select, #view-food textarea { border:1px solid #E7DCCB; border-radius:10px; padding:9px 10px; font-size:16px; background:#FCFAF5; min-width:0; }
+    .f-field { display:flex; align-items:center; gap:10px; font-size:14px; margin-bottom:10px; } #f-desc { width:100%; margin:8px 0; }
+    .f-photo { display:block; text-align:center; padding:12px; border:1.5px dashed #2F6B55; border-radius:12px; color:#2F6B55; font-weight:600; cursor:pointer; }
+    #f-preview { max-height:180px; margin:8px auto 0; border-radius:12px; }
+    .f-btn { width:100%; min-height:44px; border-radius:12px; background:#2F6B55; color:#fff; font-weight:600; font-size:14px; } .f-btn:disabled { opacity:.6; }
+    #f-items li { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 8px; padding:8px 0; border-top:1px solid #EFE7D8; font-size:14px; }
+    .f-name { min-width:0; overflow-wrap:anywhere; font-weight:500; } .f-grams input { width:90px; }
+    #f-sum { font-weight:700; margin:8px 0; } #f-total { font-size:28px; font-weight:700; color:#2F6B55; }
+    #f-manual { margin-top:10px; font-size:14px; } #f-manual summary { cursor:pointer; padding:6px 0; color:#2F6B55; font-weight:600; }
+    #f-manual-form { display:grid; grid-template-columns:minmax(0,1fr) 100px; gap:8px; } #f-manual-form .f-btn { grid-column:1/-1; }
+    #f-micros li { display:grid; grid-template-columns:1fr auto; gap:4px 8px; font-size:13px; padding:6px 0; }
+    #f-micros i { grid-column:1/-1; display:block; height:6px; border-radius:3px; background:#EFE7D8; overflow:hidden; } #f-micros u { display:block; height:100%; background:#2F6B55; text-decoration:none; }
+    #f-log li { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #EFE7D8; font-size:14px; overflow-wrap:anywhere; } #f-log li:first-child { border-top:0; } #f-log strong, #f-log span { display:block; }
     /* Mobile PWA safe-area & standalone polish */
     body {
       padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
@@ -258,6 +273,27 @@
           <div class="hcard"><h3>Last 7 days</h3><p id="t-summary" class="t-note"></p><div id="t-bars"></div></div>
           <div class="hcard"><h3>Habit by habit</h3><ul id="t-habits"></ul><p class="t-note">Filled: done. Outline: not done. Dash: not counted.</p></div>
         </div>
+      </section>
+
+      <section id="view-food" class="view-panel hidden">
+        <div class="f-date"><button type="button" data-fday="-1" aria-label="Previous day">‹</button><strong id="f-date"></strong><button type="button" data-fday="1" aria-label="Next day">›</button></div>
+        <div class="hcard">
+          <h3>Add food</h3>
+          <label class="f-field">Meal <select id="f-meal"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Other</option></select></label>
+          <div id="f-ai">
+            <label class="f-photo">📷 Take or choose a photo<input id="f-photo" type="file" accept="image/*" class="sr-only"></label>
+            <img id="f-preview" class="hidden" alt="Your food photo">
+            <textarea id="f-desc" rows="2" maxlength="300" placeholder="Optional: describe it, e.g. 2 idli, 1 bowl sambar" aria-label="Describe your food"></textarea>
+            <button type="button" id="f-analyse" class="f-btn">Work out the nutrition</button>
+          </div>
+          <p id="f-status" class="t-note" role="status"></p>
+          <div id="f-review" class="hidden"><p class="t-note">Check each item and set how much you ate, in grams.</p><ul id="f-items"></ul><p id="f-sum"></p><button type="button" id="f-save" class="f-btn">Save to journal</button></div>
+          <details id="f-manual"><summary>Add by hand</summary>
+            <form id="f-manual-form"><input id="f-name" maxlength="80" placeholder="Food" aria-label="Food name" required><input id="f-kcal" type="number" min="0" max="5000" placeholder="Calories" aria-label="Calories" required><button class="f-btn">Add</button></form>
+          </details>
+        </div>
+        <div class="hcard"><h3>Day total</h3><p id="f-total"></p><p id="f-macros" class="t-note"></p><ul id="f-micros"></ul><p class="t-note">Photo figures are estimates. Percentages use general adult reference values, not personal targets.</p></div>
+        <div class="hcard"><h3>Journal</h3><ul id="f-log"></ul></div>
       </section>
 
       <section id="view-us" class="view-panel hidden">
@@ -957,7 +993,7 @@
       <button type="button" id="gate-signin" class="btn">Sign in with Google</button>
     </div>
   </div>
-  <nav class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 px-2 pt-1.5" aria-label="Main menu"><div class="max-w-md mx-auto grid gap-1" style="grid-template-columns:repeat(5,minmax(0,1fr))"><button type="button" data-view="home" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Home</span></button><button type="button" data-view="daily" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Today</span></button><button type="button" id="add-btn" aria-label="Quick add">+</button><button type="button" data-view="weekly" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V11m7 9V4m7 16v-6"/></svg><span>Progress</span></button><button type="button" data-view="us" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 100-6 3 3 0 000 6zm-6 9a6 6 0 0112 0m1-9a3 3 0 000-6m2 15a6 6 0 00-3-5"/></svg><span>Us</span></button></div></nav>
+  <nav class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 px-2 pt-1.5" aria-label="Main menu"><div class="max-w-md mx-auto grid gap-1" style="grid-template-columns:repeat(6,minmax(0,1fr))"><button type="button" data-view="home" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Home</span></button><button type="button" data-view="daily" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Today</span></button><button type="button" id="add-btn" aria-label="Quick add">+</button><button type="button" data-view="food" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v6a2 2 0 004 0V3M8 3v18M18 3c-3 1-4 4-4 8h4m0-8v18"/></svg><span>Food</span></button><button type="button" data-view="weekly" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V11m7 9V4m7 16v-6"/></svg><span>Progress</span></button><button type="button" data-view="us" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 100-6 3 3 0 000 6zm-6 9a6 6 0 0112 0m1-9a3 3 0 000-6m2 15a6 6 0 00-3-5"/></svg><span>Us</span></button></div></nav>
 
   <!-- Custom Reset Confirmation Modal -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slateink-900/40 backdrop-blur-[2px] p-4">
@@ -1986,6 +2022,7 @@
 
         bindEvents();
         bindTodos();
+        bindFood();
         document.querySelectorAll('#h-switch button').forEach(btn => btn.addEventListener('click', () => {
           document.querySelectorAll('#h-switch button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
           ['today', 'trends'].forEach(part => document.getElementById(`h-part-${part}`).classList.toggle('hidden', part !== btn.dataset.part));
@@ -2438,11 +2475,193 @@
         });
       }
 
+      // ---- Food journal ----
+      // Paste the reCAPTCHA Enterprise site key here to switch on photo analysis (it is not a secret)
+      const APPCHECK_SITE_KEY = '';
+      const FOOD_MODEL = 'gemini-4-hydrogen';
+      // [field, label, unit, general adult daily reference]
+      const MICROS = [['vitA', 'Vitamin A', 'mcg', 900], ['vitC', 'Vitamin C', 'mg', 90], ['vitD', 'Vitamin D', 'mcg', 20], ['vitB12', 'Vitamin B12', 'mcg', 2.4],
+        ['folate', 'Folate', 'mcg', 400], ['calcium', 'Calcium', 'mg', 1300], ['iron', 'Iron', 'mg', 18], ['magnesium', 'Magnesium', 'mg', 420], ['potassium', 'Potassium', 'mg', 4700], ['zinc', 'Zinc', 'mg', 11]];
+      const NUTRIENTS = ['kcal', 'protein', 'carbs', 'fat', ...MICROS.map(m => m[0])];
+      let foodDate = new Date(); foodDate.setHours(12, 0, 0, 0);
+      let foodDraft = [], foodImage = null, foodModel = null;
+
+      const amount = (items, field) => items.reduce((n, it) => n + (it.per100[field] || 0) * it.grams / 100, 0);
+      const tidy = n => n >= 10 ? Math.round(n) : Math.round(n * 10) / 10;
+      const foodLog = () => getUserData().daily[formatDateKey(foodDate)]?.foodLog || [];
+
+      function setFoodLog(list) {
+        getDayRecord(formatDateKey(foodDate)).foodLog = list;
+        saveState();
+        renderFoodView();
+      }
+
+      function renderDraft() {
+        document.getElementById('f-review').classList.toggle('hidden', !foodDraft.length);
+        const list = document.getElementById('f-items');
+        list.textContent = '';
+        foodDraft.forEach((it, i) => {
+          const li = el('li');
+          const grams = el('input');
+          grams.type = 'number'; grams.min = 0; grams.max = 3000; grams.value = it.grams;
+          grams.setAttribute('aria-label', `Grams of ${it.name}`);
+          const kcal = el('b');
+          const update = () => {
+            kcal.textContent = `${Math.round(amount([it], 'kcal'))} kcal`;
+            document.getElementById('f-sum').textContent = `Total: ${Math.round(amount(foodDraft, 'kcal'))} kcal`;
+          };
+          grams.addEventListener('input', () => { it.grams = Math.max(0, Math.min(3000, Number(grams.value) || 0)); update(); });
+          const remove = el('button', '×', 'ms-del');
+          remove.type = 'button';
+          remove.setAttribute('aria-label', `Remove ${it.name}`);
+          remove.addEventListener('click', () => { foodDraft.splice(i, 1); renderDraft(); });
+          const unit = el('label', '', 'f-grams');
+          unit.append(grams, ' g');
+          li.append(el('span', it.serving ? `${it.name} (${it.serving})` : it.name, 'f-name'), remove, unit, kcal);
+          list.append(li);
+          update();
+        });
+      }
+
+      function renderFoodView() {
+        const isToday = formatDateKey(foodDate) === formatDateKey(new Date());
+        document.getElementById('f-date').textContent = isToday ? 'Today' : foodDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const on = Boolean(APPCHECK_SITE_KEY);
+        document.getElementById('f-ai').classList.toggle('hidden', !on);
+        if (!on) {
+          document.getElementById('f-status').textContent = 'Photo analysis is not switched on yet. You can add food by hand.';
+          document.getElementById('f-manual').open = true;
+        }
+        const entries = foodLog();
+        const items = entries.flatMap(e => e.items);
+        document.getElementById('f-total').textContent = `${Math.round(amount(items, 'kcal'))} kcal`;
+        document.getElementById('f-macros').textContent = `Protein ${tidy(amount(items, 'protein'))} g · Carbs ${tidy(amount(items, 'carbs'))} g · Fat ${tidy(amount(items, 'fat'))} g`
+          + (items.some(it => it.byHand) ? '. Items added by hand count for calories only.' : '');
+        const micros = document.getElementById('f-micros');
+        micros.textContent = '';
+        if (items.some(it => !it.byHand)) MICROS.forEach(([field, label, unit, ref]) => {
+          const value = amount(items, field);
+          const li = el('li');
+          const bar = el('i'), fill = el('u');
+          fill.style.width = `${Math.min(100, value / ref * 100)}%`;
+          bar.append(fill);
+          li.append(el('span', label), el('b', `${tidy(value)} ${unit} · ${Math.round(value / ref * 100)}%`), bar);
+          micros.append(li);
+        });
+        const log = document.getElementById('f-log');
+        log.textContent = '';
+        if (!entries.length) log.append(el('li', 'Nothing logged for this day.', 't-note'));
+        ['Breakfast', 'Lunch', 'Dinner', 'Other'].forEach(meal => entries.filter(e => e.meal === meal).forEach(e => {
+          const li = el('li');
+          const del = el('button', '×', 'ms-del');
+          del.type = 'button';
+          del.setAttribute('aria-label', `Delete this ${meal.toLowerCase()} entry`);
+          del.addEventListener('click', () => { if (confirm('Delete this entry?')) setFoodLog(foodLog().filter(x => x.id !== e.id)); });
+          const text = el('div');
+          text.append(el('strong', `${meal} · ${Math.round(amount(e.items, 'kcal'))} kcal`),
+            el('span', e.items.map(it => it.byHand ? it.name : `${it.name} ${it.grams} g`).join(', '), 't-note'));
+          li.append(text, del);
+          log.append(li);
+        }));
+      }
+
+      const addEntry = items => setFoodLog([...foodLog(), { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), meal: document.getElementById('f-meal').value, items }]);
+
+      async function getFoodModel() {
+        if (foodModel) return foodModel;
+        // A separate, newer Firebase instance, so sign-in and syncing are not affected
+        const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
+        const [appMod, checkMod, ai] = await Promise.all(['firebase-app.js', 'firebase-app-check.js', 'firebase-ai.js'].map(f => import(base + f)));
+        const app = appMod.initializeApp(FIREBASE_CONFIG, 'food');
+        checkMod.initializeAppCheck(app, { provider: new checkMod.ReCaptchaEnterpriseProvider(APPCHECK_SITE_KEY), isTokenAutoRefreshEnabled: true });
+        const S = ai.Schema;
+        const per100 = S.object({ properties: Object.fromEntries(NUTRIENTS.map(n => [n, S.number()])) });
+        const schema = S.object({ properties: { items: S.array({ items: S.object({ properties: { name: S.string(), serving: S.string(), grams: S.number(), per100 } }) }) } });
+        foodModel = ai.getGenerativeModel(ai.getAI(app, { backend: new ai.GoogleAIBackend(), useLimitedUseAppCheckTokens: true }),
+          { model: FOOD_MODEL, generationConfig: { responseMimeType: 'application/json', responseSchema: schema } });
+        return foodModel;
+      }
+
+      async function analyseFood() {
+        const status = document.getElementById('f-status');
+        const button = document.getElementById('f-analyse');
+        const description = document.getElementById('f-desc').value.trim();
+        if (!foodImage && !description) { status.textContent = 'Add a photo or a description first.'; return; }
+        button.disabled = true;
+        status.textContent = 'Looking at your food...';
+        try {
+          const prompt = `Identify each food or drink${foodImage ? ' in the photo' : ''}. Indian dishes are common. For each give: name; serving (your estimate in household units, e.g. "2 pieces"); grams (estimated edible weight); per100 (typical values per 100 g: kcal, protein g, carbs g, fat g, vitA mcg RAE, vitC mg, vitD mcg, vitB12 mcg, folate mcg, calcium mg, iron mg, magnesium mg, potassium mg, zinc mg). If there is no food, return an empty list.` + (description ? ` The person says: ${description}` : '');
+          const result = await (await getFoodModel()).generateContent(foodImage ? [prompt, { inlineData: { mimeType: 'image/jpeg', data: foodImage } }] : [prompt]);
+          const number = v => Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : 0;
+          foodDraft = (JSON.parse(result.response.text()).items || []).slice(0, 20).map(it => ({
+            name: String(it.name || 'Food').slice(0, 80), serving: String(it.serving || '').slice(0, 40), grams: Math.round(number(it.grams)),
+            per100: Object.fromEntries(NUTRIENTS.map(n => [n, number(it.per100?.[n])]))
+          }));
+          status.textContent = foodDraft.length ? '' : 'No food found. Try another photo or describe it.';
+          renderDraft();
+        } catch (err) {
+          console.error('Food analysis failed', err);
+          status.textContent = `Could not analyse that. ${String(err.message || err).slice(0, 180)}`;
+        }
+        button.disabled = false;
+      }
+
+      // Shrink the photo before sending it. The photo itself is never saved.
+      async function readPhoto(file) {
+        const img = new Image();
+        img.src = URL.createObjectURL(file);
+        await img.decode();
+        const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(img.src);
+        return canvas.toDataURL('image/jpeg', 0.8);
+      }
+
+      function bindFood() {
+        document.querySelectorAll('[data-fday]').forEach(b => b.addEventListener('click', () => { foodDate.setDate(foodDate.getDate() + Number(b.dataset.fday)); renderFoodView(); }));
+        document.getElementById('f-photo').addEventListener('change', async e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const url = await readPhoto(file);
+            foodImage = url.split(',')[1];
+            const preview = document.getElementById('f-preview');
+            preview.src = url;
+            preview.classList.remove('hidden');
+          } catch (err) {
+            document.getElementById('f-status').textContent = 'Could not open that photo. Try another one.';
+          }
+          e.target.value = '';
+        });
+        document.getElementById('f-analyse').addEventListener('click', analyseFood);
+        document.getElementById('f-save').addEventListener('click', () => {
+          const items = foodDraft.filter(it => it.grams > 0);
+          if (!items.length) return;
+          addEntry(items);
+          foodDraft = []; foodImage = null;
+          document.getElementById('f-desc').value = '';
+          document.getElementById('f-preview').classList.add('hidden');
+          renderDraft();
+          showToast('Saved to your food journal');
+        });
+        document.getElementById('f-manual-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('f-name').value.trim();
+          const kcal = Number(document.getElementById('f-kcal').value);
+          if (!name) return;
+          addEntry([{ name, grams: 100, byHand: true, per100: { kcal } }]);
+          e.target.reset();
+        });
+      }
+
       function renderActiveView() {
         if (currentView === 'home') renderHomeView();
         if (currentView === 'settings') renderSettingsView();
         if (currentView === 'us') { renderPartnerBox(); renderPartnerCard(); }
         if (currentView === 'daily') renderDailyView();
+        if (currentView === 'food') renderFoodView();
         if (currentView === 'weekly') renderWeeklyView();
         if (currentView === 'monthly') renderMonthlyView();
         if (currentView === 'health') renderHealthView();
@@ -2464,6 +2683,7 @@
 
         document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
         document.getElementById('view-us').classList.toggle('hidden', view !== 'us');
+        document.getElementById('view-food').classList.toggle('hidden', view !== 'food');
         document.getElementById('progress-switch').classList.toggle('hidden', !['weekly', 'monthly', 'health'].includes(view));
         document.querySelectorAll('#progress-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === view));
         document.getElementById('greet-row').classList.toggle('compact', view !== 'home');

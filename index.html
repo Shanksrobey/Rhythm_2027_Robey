@@ -123,6 +123,32 @@
     #l-markers em { font-style:normal; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; background:#DDEBE4; color:#1F4A3A; align-self:start; }
     #l-markers .low em, #l-markers .high em { background:#F9E0D6; color:#8A3517; } #l-markers .none em { background:#F1ECDF; color:#5B655F; }
     #l-reports li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #EFE7D8; font-size:14px; overflow-wrap:anywhere; } #l-reports strong, #l-reports span { display:block; }
+    .dcard { background:#FFFDF8; border:1px solid #EDE3D1; border-radius:20px; padding:16px; margin-bottom:12px; box-shadow:0 2px 8px rgba(47,75,60,.05); min-width:0; }
+    .dcard h3 { font-family:Georgia,serif; font-size:18px; font-weight:700; } .dcard h4 { font-size:13px; font-weight:700; margin:14px 0 8px; }
+    .d-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:0 12px; }
+    .d-split { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:10px; } .d-split > * { flex:1 1 190px; min-width:0; }
+    .d-split > :first-child { flex:0 0 auto; margin:0 auto; }
+    .d-donut { position:relative; width:124px; height:124px; } .d-donut svg { width:100%; height:100%; }
+    .d-donut > div { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+    .d-donut strong { font-size:24px; line-height:1.1; } .d-donut small { font-size:11px; color:#6F7C73; }
+    .d-macro { display:grid; grid-template-columns:1fr auto; gap:3px 8px; font-size:13px; padding:4px 0; }
+    .d-macro i { grid-column:1/-1; display:block; height:7px; border-radius:4px; background:#EFE7D8; overflow:hidden; } .d-macro u { display:block; height:100%; text-decoration:none; } .d-macro small { grid-column:1/-1; color:#B23A1E; font-size:11px; }
+    .d-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:8px; }
+    .d-tile { display:flex; flex-direction:column; align-items:center; text-align:center; gap:2px; padding:10px 4px; border-radius:14px; background:#F8F4EA; min-width:0; }
+    .d-tile .d-donut { width:62px; height:62px; } .d-tile .d-donut strong { font-size:14px; } .d-tile span { font-size:12px; font-weight:600; } .d-tile small { font-size:11px; color:#6F7C73; }
+    .d-tile em, .d-marker em { font-style:normal; font-size:11px; font-weight:700; padding:1px 8px; border-radius:999px; background:#DDEBE4; color:#1F4A3A; }
+    .d-tile.low em, .d-marker.low em, .d-marker.high em { background:#F9E0D6; color:#8A3517; } .d-tile.mid em { background:#FBEFD0; color:#72520A; } .d-marker.none em { background:#F1ECDF; color:#5B655F; }
+    .d-actions { text-align:right; } #h-targets summary { cursor:pointer; font-size:14px; font-weight:600; color:#2F6B55; padding:6px 0; }
+    #h-target-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; font-size:12px; } #h-target-form input { display:block; width:100%; min-width:0; border:1px solid #E7DCCB; border-radius:10px; padding:8px; font-size:16px; }
+    #h-target-form .f-btn, #h-target-form p { grid-column:1/-1; }
+    #a-insights { font-size:13px; } #a-insights li { position:relative; padding:4px 0 4px 20px; } #a-insights li::before { content:'!'; position:absolute; left:0; font-weight:700; color:#C4572F; } #a-insights li.good::before { content:'✓'; color:#2F6B55; }
+    #a-foods { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; } #a-foods span { font-size:12px; padding:3px 10px; border-radius:999px; background:#F1ECDF; overflow-wrap:anywhere; }
+    .d-markers { display:grid; grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); gap:8px; margin-bottom:8px; }
+    .d-marker { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:10px; border:1px solid #EDE3D1; border-radius:14px; background:#fff; min-width:0; overflow-wrap:anywhere; }
+    .d-marker span { font-size:13px; font-weight:600; } .d-marker strong { font-size:19px; } .d-marker small { font-size:11px; color:#6F7C73; } .d-trend { width:100%; } .d-trend svg { width:100%; height:auto; display:block; }
+    .l-range { grid-template-columns:repeat(3,1fr); margin-top:8px; }
+    .s-facts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .s-facts div { background:#EEEAF6; border-radius:12px; padding:8px 4px; text-align:center; } .s-facts strong { display:block; font-size:14px; } .s-facts small { font-size:11px; color:#5B655F; }
+    #s-bars { display:flex; align-items:flex-end; gap:2px; height:90px; margin-top:12px; border-bottom:1px solid #E7DCCB; } #s-bars i { flex:1; min-height:1px; background:#8F7FC0; border-radius:3px 3px 0 0; }
     /* Mobile PWA safe-area & standalone polish */
     body {
       padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
@@ -288,6 +314,13 @@
         <button type="button" id="h-focus"></button>
         <div id="h-tiles"></div>
         <div id="h-cards"><div class="track water" id="h-water"></div><div class="track sleep" id="h-sleep"></div></div>
+        <div class="dcard" id="h-nutri">
+          <h3>Today's nutrition</h3><p class="t-note" id="h-nutri-note"></p>
+          <div class="d-split"><div id="h-kcal"></div><div id="h-macros"></div></div>
+          <h4>Vitamins and minerals</h4><div class="d-tiles" id="h-micros"></div>
+          <div class="d-actions"><button type="button" id="h-log-food" class="l-link">+ Log food</button></div>
+          <details id="h-targets"><summary>Edit my daily targets</summary><form id="h-target-form"></form></details>
+        </div>
         </div>
         <div id="h-part-trends" class="hidden">
           <div class="hcard"><h3>Last 7 days</h3><p id="t-summary" class="t-note"></p><div id="t-bars"></div></div>
@@ -309,7 +342,11 @@
             <button type="button" id="l-cancel" class="l-link">Cancel</button>
           </div>
         </div>
-        <div class="hcard"><h3>Latest results</h3><p id="l-summary"></p><ul id="l-markers"></ul><p class="t-note">Flags compare each value with the range printed by your lab. This is not a diagnosis: please take anything outside range to a doctor.</p></div>
+        <div class="dcard"><h3>Blood work trends</h3><p id="l-summary"></p>
+          <div class="f-switch l-range"><button type="button" data-lrange="3" aria-pressed="false">3M</button><button type="button" data-lrange="6" aria-pressed="false">6M</button><button type="button" data-lrange="12" aria-pressed="true">1Y</button></div>
+          <div class="d-markers" id="l-markers"></div><p class="t-note">Flags compare each value with the range printed by your lab. This is not a diagnosis: please take anything outside range to a doctor.</p></div>
+        <div class="dcard"><h3>Sleep analysis</h3><p class="t-note">Last 30 days, from what you log.</p>
+          <div class="d-split"><div id="s-ring"></div><div class="s-facts" id="s-facts"></div></div><div id="s-bars"></div></div>
         <div class="hcard"><h3>Saved reports</h3><ul id="l-reports"></ul></div>
       </section>
 
@@ -332,13 +369,16 @@
             <form id="f-manual-form"><input id="f-name" maxlength="80" placeholder="Food" aria-label="Food name" required><input id="f-kcal" type="number" min="0" max="5000" placeholder="Calories" aria-label="Calories" required><button class="f-btn">Add</button></form>
           </details>
         </div>
-        <div class="hcard"><h3>Day total</h3><p id="f-total"></p><p id="f-macros" class="t-note"></p><ul id="f-micros"></ul><p class="t-note">Photo figures are estimates. Percentages use general adult reference values, not personal targets.</p></div>
+        <div class="dcard"><h3>Day total</h3><p id="f-total"></p><div id="f-macros"></div><p class="t-note" id="f-note"></p><div class="d-tiles" id="f-micros"></div><p class="t-note">Photo figures are estimates. Percentages use general adult reference values, not personal targets.</p></div>
         <div class="hcard"><h3>Journal</h3><ul id="f-log"></ul></div>
         </div>
         <div id="f-part-analysis" class="hidden">
           <div class="f-switch"><button type="button" data-frange="7" aria-pressed="true">Last 7 days</button><button type="button" data-frange="30" aria-pressed="false">Last 30 days</button></div>
-          <div class="hcard"><h3>Overview</h3><p id="a-summary"></p><ul id="a-foods"></ul></div>
-          <div class="hcard"><h3>Vitamins and minerals</h3><ul id="a-micros"></ul><p class="t-note">Daily average compared with general adult reference values. Needs differ by sex, age and health (men usually need less iron than shown). A low figure can mean food was not logged. It is not a diagnosis: a doctor can check levels such as B12, vitamin D or iron with a blood test.</p></div>
+          <div class="d-grid">
+            <div class="dcard"><h3>Average day</h3><p id="a-summary" class="t-note"></p><div class="d-split"><div id="a-kcal"></div><div id="a-macros"></div></div></div>
+            <div class="dcard"><h3>Food insights</h3><div class="d-split"><div id="a-days"></div><ul id="a-insights"></ul></div><div id="a-foods"></div></div>
+          </div>
+          <div class="dcard"><h3>Vitamins and minerals</h3><div class="d-tiles" id="a-micros"></div><p class="t-note">Daily average against general adult reference values. A low figure can mean food was not logged. It is not a diagnosis.</p></div>
         </div>
       </section>
 
@@ -1566,6 +1606,7 @@
 
       function renderHomeView() {
         renderTrends();
+        renderHomeNutrition();
         const week = lastSevenDays();
         const today = state.users.me.daily[formatDateKey(new Date())] || {};
         const target = USERS.me.waterTarget;
@@ -2530,7 +2571,73 @@
       // [field, label, unit, general adult daily reference]
       const MICROS = [['vitA', 'Vitamin A', 'mcg', 900], ['vitC', 'Vitamin C', 'mg', 90], ['vitD', 'Vitamin D', 'mcg', 20], ['vitB12', 'Vitamin B12', 'mcg', 2.4],
         ['folate', 'Folate', 'mcg', 400], ['calcium', 'Calcium', 'mg', 1300], ['iron', 'Iron', 'mg', 18], ['magnesium', 'Magnesium', 'mg', 420], ['potassium', 'Potassium', 'mg', 4700], ['zinc', 'Zinc', 'mg', 11]];
-      const NUTRIENTS = ['kcal', 'protein', 'carbs', 'fat', ...MICROS.map(m => m[0])];
+      const NUTRIENTS = ['kcal', 'protein', 'carbs', 'fat', 'fiber', 'addedSugar', 'sodium', ...MICROS.map(m => m[0])];
+      // [field, label, unit, default daily target, colour, true when it is a limit to stay under]
+      const MACROS = [['protein', 'Protein', 'g', 50, '#3B7DD8'], ['carbs', 'Carbs', 'g', 275, '#E8862E'], ['fat', 'Fat', 'g', 78, '#4E9A5B'],
+        ['fiber', 'Fibre', 'g', 28, '#8A6BC1'], ['addedSugar', 'Added sugar', 'g', 5, '#C4572F', true], ['sodium', 'Sodium', 'mg', 2300, '#6F7C73', true]];
+      const targets = () => ({ kcal: 2000, ...Object.fromEntries(MACROS.map(m => [m[0], m[3]])), ...(getUserData().monthly.targets || {}) });
+
+      function donut(pct, big, small, colour = '#2F6B55') {
+        const box = el('div', '', 'd-donut');
+        const arc = Math.max(0, Math.min(100, pct));
+        box.innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#EFE7D8" stroke-width="11"/>${arc ? `<circle cx="60" cy="60" r="50" fill="none" stroke="${colour}" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="${arc} 100" transform="rotate(-90 60 60)"/>` : ''}</svg>`;
+        const text = el('div');
+        text.append(el('strong', big), el('small', small));
+        box.append(text);
+        return box;
+      }
+
+      // value(field) gives the grams or mg eaten; targets are daily
+      function macroBars(box, value) {
+        const goal = targets();
+        box.textContent = '';
+        MACROS.forEach(([field, label, unit, , colour, limit]) => {
+          const v = value(field), pct = goal[field] ? v / goal[field] * 100 : 0;
+          const row = el('div', '', 'd-macro');
+          const bar = el('i'), fill = el('u');
+          fill.style.width = `${Math.min(100, pct)}%`;
+          fill.style.background = limit && pct > 100 ? '#B23A1E' : colour;
+          bar.append(fill);
+          row.append(el('span', label), el('b', `${tidy(v)} / ${goal[field]} ${unit}`), bar);
+          if (limit && pct > 100) row.append(el('small', 'Over your limit'));
+          box.append(row);
+        });
+      }
+
+      function microTiles(box, value) {
+        box.textContent = '';
+        MICROS.forEach(([field, label, unit, ref]) => {
+          const v = value(field), pct = v / ref * 100;
+          const level = pct >= 80 ? ['ok', 'Enough', '#2F6B55'] : pct >= 50 ? ['mid', 'A bit low', '#D39B2A'] : ['low', 'Low', '#C4572F'];
+          const tile = el('div', '', `d-tile ${level[0]}`);
+          tile.append(donut(pct, `${Math.round(pct)}%`, '', level[2]), el('span', label), el('small', `${tidy(v)} ${unit}`), el('em', level[1]));
+          box.append(tile);
+        });
+      }
+
+      const sumOf = items => field => amount(items, field);
+
+      function renderHomeNutrition() {
+        const items = (getUserData().daily[formatDateKey(new Date())]?.foodLog || []).flatMap(e => e.items);
+        const goal = targets(), kcal = amount(items, 'kcal');
+        document.getElementById('h-nutri-note').textContent = !items.length ? 'Nothing logged yet today.'
+          : items.some(i => i.byHand) ? 'From your food journal. Items added by hand count for calories only.' : 'From your food journal.';
+        document.getElementById('h-kcal').replaceChildren(donut(kcal / goal.kcal * 100, `${Math.round(kcal)}`, `of ${goal.kcal} kcal`));
+        macroBars(document.getElementById('h-macros'), sumOf(items));
+        microTiles(document.getElementById('h-micros'), sumOf(items));
+        const form = document.getElementById('h-target-form');
+        if (form.contains(document.activeElement)) return;
+        form.textContent = '';
+        [['kcal', 'Calories'], ...MACROS.map(m => [m[0], `${m[1]} (${m[2]})`])].forEach(([field, label]) => {
+          const wrap = el('label', label);
+          const input = el('input');
+          input.type = 'number'; input.min = 0; input.max = 10000; input.value = goal[field]; input.name = field;
+          wrap.append(input);
+          form.append(wrap);
+        });
+        form.append(el('button', 'Save targets', 'f-btn'), el('p', 'Starting values are general adult figures. Change them to suit you, ideally with a dietitian or doctor.', 't-note'));
+      }
+
       let foodDate = new Date(); foodDate.setHours(12, 0, 0, 0);
       let foodDraft = [], foodImage = null, foodModel = null;
 
@@ -2589,44 +2696,38 @@
         const analysed = days.map(items => items.filter(it => !it.byHand)).filter(items => items.length);
         const average = (set, field) => set.reduce((n, items) => n + amount(items, field), 0) / set.length;
 
+        const goal = targets();
         const summary = document.getElementById('a-summary');
         const foods = document.getElementById('a-foods');
         const micros = document.getElementById('a-micros');
-        foods.textContent = '';
-        micros.textContent = '';
-        summary.textContent = !days.length ? `No food logged in the last ${foodRange} days.`
-          : `${days.length} of ${foodRange} days logged. Average ${Math.round(average(days, 'kcal'))} kcal on a logged day.`
-            + (analysed.length ? ` Protein ${tidy(average(analysed, 'protein'))} g, carbs ${tidy(average(analysed, 'carbs'))} g, fat ${tidy(average(analysed, 'fat'))} g.` : '');
+        const insights = document.getElementById('a-insights');
+        const source = analysed.length ? analysed : [];
+        const kcal = days.length ? average(days, 'kcal') : 0;
+        foods.textContent = ''; micros.textContent = ''; insights.textContent = '';
+        summary.textContent = !days.length ? `No food logged in the last ${foodRange} days.` : `Averaged over ${days.length} logged day${days.length > 1 ? 's' : ''}.`;
+        document.getElementById('a-kcal').replaceChildren(donut(kcal / goal.kcal * 100, `${Math.round(kcal)}`, `of ${goal.kcal} kcal`));
+        const value = field => source.length ? average(source, field) : 0;
+        macroBars(document.getElementById('a-macros'), value);
+        document.getElementById('a-days').replaceChildren(donut(days.length / foodRange * 100, `${days.length}/${foodRange}`, 'days logged'));
 
         const counts = new Map();
         days.flat().forEach(it => {
           const key = it.name.trim().toLowerCase();
           counts.set(key, { name: it.name, n: (counts.get(key)?.n || 0) + 1 });
         });
-        [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 6).forEach(f => {
-          const li = el('li');
-          li.append(el('span', f.name), el('b', `${f.n}×`));
-          foods.append(li);
-        });
+        [...counts.values()].sort((a, b) => b.n - a.n).slice(0, 6).forEach(f => foods.append(el('span', `${f.name} ${f.n}×`)));
 
         if (!analysed.length) {
-          micros.append(el('li', APPCHECK_SITE_KEY ? 'Log food from a photo or description to see this.'
-            : 'This needs photo analysis to be switched on. Food added by hand only records calories.', 't-note'));
+          insights.append(el('li', 'Log food from a photo or description to see insights.'));
           return;
         }
-        const rows = MICROS.map(([field, label, unit, ref]) => ({ field, label, unit, value: average(analysed, field), pct: average(analysed, field) / ref * 100 }))
-          .sort((a, b) => a.pct - b.pct);
-        rows.forEach(r => {
-          const level = r.pct >= 80 ? ['ok', 'Enough'] : r.pct >= 50 ? ['mid', 'A bit low'] : ['low', 'Low'];
-          const li = el('li');
-          const bar = el('i'), fill = el('u');
-          fill.style.width = `${Math.min(100, r.pct)}%`;
-          bar.append(fill);
-          li.className = level[0];
-          li.append(el('span', r.label), el('em', level[1]), bar, el('small', `${tidy(r.value)} ${r.unit} a day · ${Math.round(r.pct)}%`
-            + (level[0] === 'ok' ? '' : `. Found in ${SOURCES[r.field]}.`)));
-          micros.append(li);
-        });
+        microTiles(micros, value);
+        if (value('protein') >= goal.protein * 0.9) insights.append(el('li', 'Protein is on target.', 'good'));
+        else insights.append(el('li', `Protein is about ${Math.round(goal.protein - value('protein'))} g a day short: dal, eggs, curd, paneer, fish or chicken help.`));
+        if (value('addedSugar') > goal.addedSugar) insights.append(el('li', `Added sugar averages ${tidy(value('addedSugar'))} g, over your ${goal.addedSugar} g limit.`));
+        else insights.append(el('li', 'Added sugar is within your limit.', 'good'));
+        MICROS.map(([field, label, , ref]) => ({ field, label, pct: value(field) / ref })).filter(m => m.pct < 0.5).sort((a, b) => a.pct - b.pct).slice(0, 3)
+          .forEach(m => insights.append(el('li', `${m.label} looks low. Found in ${SOURCES[m.field]}.`)));
       }
 
       function renderFoodView() {
@@ -2642,19 +2743,10 @@
         const entries = foodLog();
         const items = entries.flatMap(e => e.items);
         document.getElementById('f-total').textContent = `${Math.round(amount(items, 'kcal'))} kcal`;
-        document.getElementById('f-macros').textContent = `Protein ${tidy(amount(items, 'protein'))} g · Carbs ${tidy(amount(items, 'carbs'))} g · Fat ${tidy(amount(items, 'fat'))} g`
-          + (items.some(it => it.byHand) ? '. Items added by hand count for calories only.' : '');
+        macroBars(document.getElementById('f-macros'), sumOf(items));
+        document.getElementById('f-note').textContent = items.some(it => it.byHand) ? 'Items added by hand count for calories only.' : '';
         const micros = document.getElementById('f-micros');
-        micros.textContent = '';
-        if (items.some(it => !it.byHand)) MICROS.forEach(([field, label, unit, ref]) => {
-          const value = amount(items, field);
-          const li = el('li');
-          const bar = el('i'), fill = el('u');
-          fill.style.width = `${Math.min(100, value / ref * 100)}%`;
-          bar.append(fill);
-          li.append(el('span', label), el('b', `${tidy(value)} ${unit} · ${Math.round(value / ref * 100)}%`), bar);
-          micros.append(li);
-        });
+        if (items.some(it => !it.byHand)) microTiles(micros, sumOf(items)); else micros.textContent = '';
         const log = document.getElementById('f-log');
         log.textContent = '';
         if (!entries.length) log.append(el('li', 'Nothing logged for this day.', 't-note'));
@@ -2710,7 +2802,7 @@
         // Never leave the button spinning: give up on a step after a set time
         const within = (promise, limit) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`No answer after ${limit}s while ${step.toLowerCase()}.`)), limit * 1000))]);
         try {
-          const prompt = `Identify each food or drink${foodImage ? ' in the photo' : ''}. Indian dishes are common. For each give: name; serving (your estimate in household units, e.g. "2 pieces"); grams (estimated edible weight); per100 (typical values per 100 g: kcal, protein g, carbs g, fat g, vitA mcg RAE, vitC mg, vitD mcg, vitB12 mcg, folate mcg, calcium mg, iron mg, magnesium mg, potassium mg, zinc mg). If there is no food, return an empty list.` + (description ? ` The person says: ${description}` : '');
+          const prompt = `Identify each food or drink${foodImage ? ' in the photo' : ''}. Indian dishes are common. For each give: name; serving (your estimate in household units, e.g. "2 pieces"); grams (estimated edible weight); per100 (typical values per 100 g: kcal, protein g, carbs g, fat g, fiber g, addedSugar g (added sugar only, not natural fruit or milk sugar), sodium mg, vitA mcg RAE, vitC mg, vitD mcg, vitB12 mcg, folate mcg, calcium mg, iron mg, magnesium mg, potassium mg, zinc mg). If there is no food, return an empty list.` + (description ? ` The person says: ${description}` : '');
           const model = await within(getFoodModel(), 30);
           step = 'Looking at your food';
           const ready = seconds();
@@ -2745,6 +2837,16 @@
       }
 
       function bindFood() {
+        document.getElementById('h-log-food').addEventListener('click', () => switchView('food'));
+        document.getElementById('h-target-form').addEventListener('submit', e => {
+          e.preventDefault();
+          const data = new FormData(e.target);
+          getUserData().monthly.targets = Object.fromEntries([...data].map(([k, v]) => [k, Math.max(0, Math.min(10000, Number(v) || 0))]));
+          saveState();
+          document.activeElement.blur();
+          renderHomeNutrition();
+          showToast('Targets saved');
+        });
         document.querySelectorAll('[data-fpart]').forEach(b => b.addEventListener('click', () => {
           document.querySelectorAll('[data-fpart]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
           ['journal', 'analysis'].forEach(part => document.getElementById(`f-part-${part}`).classList.toggle('hidden', part !== b.dataset.fpart));
@@ -2974,7 +3076,56 @@
 
       const markerState = m => m.low !== null && m.value < m.low ? 'low' : m.high !== null && m.value > m.high ? 'high' : m.low === null && m.high === null ? 'none' : 'ok';
 
+      let labRange = 12;
+
+      // Small line chart with the lab's normal range shaded
+      function trendChart(points, m) {
+        const values = [...points.map(p => p.v), m.low, m.high].filter(Number.isFinite);
+        let min = Math.min(...values), max = Math.max(...values);
+        const pad = (max - min) * 0.15 || Math.abs(max) * 0.1 || 1;
+        min -= pad; max += pad;
+        const y = v => 56 - (v - min) / (max - min) * 52;
+        const x = i => points.length === 1 ? 70 : 6 + i * 128 / (points.length - 1);
+        const top = m.high === null ? 4 : y(m.high), bottom = m.low === null ? 56 : y(m.low);
+        const box = el('div', '', 'd-trend');
+        box.innerHTML = `<svg viewBox="0 0 140 60" role="img">${m.low === null && m.high === null ? '' : `<rect x="0" y="${top}" width="140" height="${Math.max(0, bottom - top)}" rx="3" fill="#DDEBE4" opacity=".7"/>`}${points.length > 1 ? `<polyline fill="none" stroke="#2F6B55" stroke-width="2" points="${points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')}"/>` : ''}${points.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="3.5" fill="#2F6B55"/>`).join('')}</svg>`;
+        box.querySelector('svg').setAttribute('aria-label', `${points.map(p => `${p.date}: ${p.v}`).join(', ')}`);
+        return box;
+      }
+
+      function renderSleep() {
+        const daily = getUserData().daily;
+        const nights = [];
+        for (let i = 29; i >= 0; i--) {
+          const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+          const rec = daily[formatDateKey(d)] || {};
+          nights.push({ d, hours: Number(rec.sleepHours) || 0, bed: rec.bedtime || '' });
+        }
+        const slept = nights.filter(n => n.hours > 0);
+        const avg = slept.length ? slept.reduce((a, n) => a + n.hours, 0) / slept.length : 0;
+        document.getElementById('s-ring').replaceChildren(donut(avg / 8 * 100, slept.length ? `${tidy(avg)} h` : '–', 'average sleep', '#5B4B8A'));
+        // Bedtimes after midnight count as later than those before it
+        const beds = nights.filter(n => /^\d\d:\d\d$/.test(n.bed)).map(n => { const [h, m] = n.bed.split(':').map(Number); return (h < 12 ? h + 24 : h) * 60 + m; });
+        const bed = beds.length ? beds.reduce((a, b) => a + b, 0) / beds.length : null;
+        const facts = document.getElementById('s-facts');
+        facts.textContent = '';
+        const clock = mins => new Date(2027, 0, 1, Math.floor(mins / 60) % 24, Math.round(mins % 60)).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        [['Nights logged', `${slept.length} of 30`], ['Average bedtime', bed === null ? '–' : clock(bed)],
+          ['Consistency', beds.length > 1 ? `${Math.round(beds.filter(b => Math.abs(b - bed) <= 30).length / beds.length * 100)}%` : '–']].forEach(([label, v]) => {
+          const fact = el('div'); fact.append(el('strong', v), el('small', label)); facts.append(fact);
+        });
+        const bars = document.getElementById('s-bars');
+        bars.textContent = '';
+        nights.forEach(n => {
+          const bar = el('i');
+          bar.style.height = `${Math.min(100, n.hours / 10 * 100)}%`;
+          bar.title = `${n.d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}: ${n.hours || 'not logged'}`;
+          bars.append(bar);
+        });
+      }
+
       function renderLabs() {
+        renderSleep();
         const reports = [...labReports()].sort((a, b) => b.date.localeCompare(a.date));
         const latest = reports[0];
         const summary = document.getElementById('l-summary');
@@ -2991,16 +3142,18 @@
         const next = parseDateKey(latest.date); next.setMonth(next.getMonth() + 3);
         summary.textContent = `${nice(latest.date)}: ${latest.markers.length} markers, ${outside.length} outside the lab range. Next check around ${nice(formatDateKey(next))}.`;
         const order = { high: 0, low: 0, none: 1, ok: 2 };
+        const from = parseDateKey(latest.date); from.setMonth(from.getMonth() - labRange);
+        const inRange = reports.filter(r => r.date >= formatDateKey(from)).reverse();
         [...latest.markers].sort((a, b) => order[markerState(a)] - order[markerState(b)]).forEach(m => {
           const state_ = markerState(m);
-          const li = el('li', '', state_);
+          const card = el('div', '', `d-marker ${state_}`);
           const range = m.low !== null && m.high !== null ? `${m.low} to ${m.high}` : m.high !== null ? `up to ${m.high}` : m.low !== null ? `at least ${m.low}` : '';
           const known = findMarker(m.name);
-          const history = reports.slice(1, 4).reverse().map(r => r.markers.find(x => x.name.toLowerCase() === m.name.toLowerCase() && x.unit === m.unit)).filter(Boolean);
-          li.append(el('span', m.name), el('em', { low: 'Low', high: 'High', ok: 'In range', none: 'No range' }[state_]),
-            el('strong', `${m.value} ${m.unit}`), el('small', [range && `Lab range ${range}`, known && `About: ${known[2]}`].filter(Boolean).join(' · ')));
-          if (history.length) li.append(el('small', `Trend: ${[...history, m].map(x => x.value).join(' → ')}`));
-          list.append(li);
+          const points = inRange.map(r => ({ date: r.date, v: r.markers.find(x => x.name.toLowerCase() === m.name.toLowerCase() && x.unit === m.unit)?.value })).filter(x => x.v !== undefined);
+          card.append(el('span', m.name), el('strong', `${m.value} ${m.unit}`), el('em', { low: 'Low', high: 'High', ok: 'In range', none: 'No range' }[state_]),
+            trendChart(points, m), el('small', range ? `Lab range ${range}` : 'No lab range'));
+          if (known) card.title = `About: ${known[2]}`;
+          list.append(card);
         });
         reports.forEach(r => {
           const li = el('li');
@@ -3029,6 +3182,11 @@
       }
 
       function bindLabs() {
+        document.querySelectorAll('[data-lrange]').forEach(b => b.addEventListener('click', () => {
+          labRange = Number(b.dataset.lrange);
+          document.querySelectorAll('[data-lrange]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+          renderLabs();
+        }));
         document.getElementById('l-file').addEventListener('change', e => { const file = e.target.files[0]; if (file) chooseReport(file); e.target.value = ''; });
         document.getElementById('l-add-row').addEventListener('click', () => { labDraft.rows.push({ name: '', value: null, unit: '', low: null, high: null }); renderLabDraft(); });
         document.getElementById('l-save').addEventListener('click', saveReport);

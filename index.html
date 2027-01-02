@@ -340,6 +340,7 @@
                 <div class="flex-1">
                   <span id="gym-habit-label" class="habit-label block text-sm font-medium text-slateink-900">Gym Session</span>
                   <span id="gym-habit-sub" class="block text-xs text-slateink-500">Show up and steward your physical strength</span>
+                  <button type="button" id="gym-rest" aria-pressed="false" class="mt-2 px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 bg-white border-cream-200 text-slateink-500">Rest day</button>
                 </div>
               </label>
 
@@ -1034,7 +1035,7 @@
       ];
 
       // Habits that count for a day: no gym at weekends, no 3-meal target when marked N/A
-      const habitsFor = (d, rec) => HABIT_LIST.filter(h => !(h.key === 'gym' && isWeekendDate(d)) && !(h.key === 'mealsAll' && rec && rec.mealsNA));
+      const habitsFor = (d, rec) => HABIT_LIST.filter(h => !(h.key === 'gym' && (isWeekendDate(d) || (rec && rec.gymRest))) && !(h.key === 'mealsAll' && rec && rec.mealsNA));
 
       const MONTHS_2027 = [
         'January', 'February', 'March', 'April', 'May', 'June',
@@ -1414,7 +1415,7 @@
         const jump = id => () => document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
         const open = () => { selectedDate = new Date(); selectedDate.setHours(12, 0, 0, 0); switchView('daily'); };
         [['bible', 'Bible study', yes(today.bible), open],
-          ['gym', USERS.me.workout === 'home' ? 'Home workout' : 'Gym', rest ? 'Rest day' : yes(today.gym), open],
+          ['gym', USERS.me.workout === 'home' ? 'Home workout' : 'Gym', rest || today.gymRest ? 'Rest day' : yes(today.gym), open],
           ['mealsAll', '3 meals', today.mealsNA ? 'N/A' : `${Object.values(today.meals || {}).filter(Boolean).length} of 3`, open],
           ['water', 'Water', `${water} L`, jump('h-water')],
           ['sugarFree', 'Sugar-free', yes(today.sugarFree), open],
@@ -2025,6 +2026,7 @@
             const rec = getDayRecord(dateKey);
             rec[key] = e.target.checked;
 
+            if (key === 'gym') rec.gymRest = false;
             if (key === 'mealsAll') {
               rec.mealsNA = false;
               rec.meals = { breakfast: e.target.checked, lunch: e.target.checked, dinner: e.target.checked };
@@ -2086,6 +2088,14 @@
           habitKey: 'dailyWalk',
           thresholdFn: (v) => v >= 5000,
           maxClamp: 50000
+        });
+
+        document.getElementById('gym-rest').addEventListener('click', () => {
+          const rec = getDayRecord(formatDateKey(selectedDate));
+          rec.gymRest = !rec.gymRest;
+          if (rec.gymRest) rec.gym = false;
+          saveState();
+          renderDailyView();
         });
 
         // Meal Sub-toggles
@@ -2391,6 +2401,11 @@
           gymSub.textContent = isReshma ? 'Move your body consistently from home' : 'Show up and steward your physical strength';
         }
 
+        const restBtn = document.getElementById('gym-rest');
+        restBtn.classList.toggle('hidden', isWeekend);
+        restBtn.setAttribute('aria-pressed', String(Boolean(rec.gymRest)));
+        restBtn.className = `mt-2 px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 ${isWeekend ? 'hidden ' : ''}${rec.gymRest ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-cream-200 text-slateink-500'}`;
+
         // Sync Checkboxes
         document.querySelectorAll('[data-habit]').forEach(input => {
           const key = input.dataset.habit;
@@ -2568,10 +2583,11 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             const isNA = habit.key === 'mealsAll' && rec.mealsNA;
-            if (isGymRestDay || isNA) {
+            const isRestMarked = habit.key === 'gym' && rec.gymRest;
+            if (isGymRestDay || isNA || isRestMarked) {
               btn.disabled = true;
               btn.className = 'w-7 h-7 rounded-lg mx-auto flex items-center justify-center bg-cream-100 text-slateink-400/50 border border-cream-200 cursor-not-allowed opacity-50';
-              btn.innerHTML = `<span class="text-[10px] font-medium">${isNA ? 'N/A' : '—'}</span>`;
+              btn.innerHTML = `<span class="text-[10px] font-medium">${isNA ? 'N/A' : isRestMarked ? 'Rest' : '—'}</span>`;
             } else {
               btn.className = `w-7 h-7 rounded-lg mx-auto flex items-center justify-center transition-all duration-150 ${
                 done ? 'bg-sage-500 text-white shadow-sm' : 'bg-cream-100 text-transparent hover:bg-cream-200 border border-cream-200'
@@ -2761,7 +2777,7 @@
           const key = formatDateKey(d);
           const rec = uData.daily[key] || {};
           const lbl = healthRange <= 7 ? d.toLocaleDateString('en-US', { weekday: 'short' }) : `${d.getMonth() + 1}/${d.getDate()}`;
-          const isRest = isWeekendDate(d);
+          const isRest = isWeekendDate(d) || Boolean(rec.gymRest);
 
           const wVal = Number(rec.waterLiters || (rec.water ? waterTarget : 0));
           totalWater += wVal;

@@ -428,7 +428,7 @@
                   <button type="button" data-meal="dinner" class="meal-pill px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 flex items-center gap-1.5 bg-white border-cream-200 text-slateink-500"><span class="meal-dot w-2 h-2 rounded-full bg-cream-300"></span>Dinner</button>
                   <button type="button" id="meals-na" aria-pressed="false" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 bg-white border-cream-200 text-slateink-500">Not following / N/A</button>
                   <button type="button" id="meals-part" aria-pressed="false" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 bg-white border-cream-200 text-slateink-500">Partially followed</button>
-                  <input type="text" id="meals-note" maxlength="200" aria-label="Comment on your 3-meal diet" placeholder="Add a comment, e.g. had a snack at 4pm" class="hidden w-full rounded-lg bg-white border border-cream-200 px-3 py-2 text-sm" />
+                  <input type="text" id="meals-note" maxlength="200" aria-label="Comment on your 3-meal diet" placeholder="Your notes on today's meals" class="w-full rounded-lg bg-white border border-cream-200 px-3 py-2 text-sm" />
                 </div>
               </div>
 
@@ -2513,7 +2513,6 @@
         partBtn.setAttribute('aria-pressed', String(Boolean(rec.mealsPartial)));
         partBtn.className = `px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-200 ${rec.mealsPartial ? 'bg-sage-500 border-sage-500 text-white' : 'bg-white border-cream-200 text-slateink-500'}`;
         const mealsNote = document.getElementById('meals-note');
-        mealsNote.classList.toggle('hidden', !(rec.mealsPartial || rec.mealsNote));
         if (document.activeElement !== mealsNote) mealsNote.value = rec.mealsNote || '';
 
         // Sync Checkboxes

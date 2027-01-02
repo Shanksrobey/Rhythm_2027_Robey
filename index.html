@@ -2674,7 +2674,14 @@
 
       const addEntry = items => setFoodLog([...foodLog(), { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), meal: document.getElementById('f-meal').value, items }]);
 
-      async function getFoodModel() {
+      let foodLoading = null;
+      function getFoodModel() {
+        // One shared attempt, so opening the tab and pressing the button do not both set it up
+        foodLoading = foodLoading || createFoodModel().catch(err => { foodLoading = null; throw err; });
+        return foodLoading;
+      }
+
+      async function createFoodModel() {
         if (foodModel) return foodModel;
         // A separate, newer Firebase instance, so sign-in and syncing are not affected
         const base = 'https://www.gstatic.com/firebasejs/13.5.1/';
@@ -2685,7 +2692,7 @@
         const per100 = S.object({ properties: Object.fromEntries(NUTRIENTS.map(n => [n, S.number()])) });
         const schema = S.object({ properties: { items: S.array({ items: S.object({ properties: { name: S.string(), serving: S.string(), grams: S.number(), per100 } }) }) } });
         foodModel = ai.getGenerativeModel(ai.getAI(app, { backend: new ai.GoogleAIBackend(), useLimitedUseAppCheckTokens: true }),
-          { model: FOOD_MODEL, generationConfig: { responseMimeType: 'application/json', responseSchema: schema } });
+          { model: FOOD_MODEL, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, thinkingConfig: { thinkingLevel: ai.ThinkingLevel.LOW } } });
         return foodModel;
       }
 
@@ -2714,11 +2721,11 @@
       }
 
       // Shrink the photo before sending it. The photo itself is never saved.
-      async function readPhoto(file) {
+      async function readPhoto(file, maxSide = 768) {
         const img = new Image();
         img.src = URL.createObjectURL(file);
         await img.decode();
-        const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -2738,6 +2745,7 @@
           renderFoodAnalysis();
         }));
         document.querySelectorAll('[data-fday]').forEach(b => b.addEventListener('click', () => { foodDate.setDate(foodDate.getDate() + Number(b.dataset.fday)); renderFoodView(); }));
+        if (APPCHECK_SITE_KEY) document.querySelector('[data-view="food"]').addEventListener('click', () => getFoodModel().catch(err => console.error(err)));
         document.getElementById('f-photo').addEventListener('change', async e => {
           const file = e.target.files[0];
           if (!file) return;
@@ -2867,7 +2875,7 @@
       async function chooseReport(file) {
         const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
         try {
-          const data = isPdf ? await toDataUrl(file) : await readPhoto(file);
+          const data = isPdf ? await toDataUrl(file) : await readPhoto(file, 1600);
           if (data.length > MAX_FILE * 4 / 3 + 100) { reportStatus('That file is over 3 MB. Ask the lab for a smaller PDF, or take a photo of it.'); return; }
           labDraft = { data, fileName: file.name.slice(0, 80), rows: [] };
           if (isPdf) {

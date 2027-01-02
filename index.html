@@ -102,6 +102,9 @@
     #f-manual-form { display:grid; grid-template-columns:minmax(0,1fr) 100px; gap:8px; } #f-manual-form .f-btn { grid-column:1/-1; }
     #f-micros li { display:grid; grid-template-columns:1fr auto; gap:4px 8px; font-size:13px; padding:6px 0; }
     #f-micros i { grid-column:1/-1; display:block; height:6px; border-radius:3px; background:#EFE7D8; overflow:hidden; } #f-micros u { display:block; height:100%; background:#2F6B55; text-decoration:none; }
+    .f-log-head { display:flex; justify-content:space-between; align-items:center; } #f-log .ms-del { display:none; } #f-log.editing .ms-del { display:block; }
+    .f-add-nav { display:none; justify-content:space-between; gap:8px; margin-bottom:8px; } #view-food.adding .f-add-nav { display:flex; }
+    #view-food.adding #f-switch, #view-food.adding .f-date, #view-food.adding #f-day, #view-food.adding #f-journal-card { display:none; }
     #f-log li { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-top:1px solid #EFE7D8; font-size:14px; overflow-wrap:anywhere; } #f-log li:first-child { border-top:0; } #f-log strong, #f-log span { display:block; }
     .f-switch { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin-bottom:12px; background:#F1ECDF; border-radius:999px; }
     .f-switch button { min-height:40px; border-radius:999px; font-size:14px; font-weight:600; color:#4A5A50; } .f-switch button[aria-pressed="true"] { background:#2F6B55; color:#fff; }
@@ -311,16 +314,16 @@
           <button type="button" data-part="trends" aria-pressed="false">Trends</button>
         </div>
         <div id="h-part-today">
-        <button type="button" id="h-focus"></button>
-        <div id="h-tiles"></div>
-        <div id="h-cards"><div class="track water" id="h-water"></div><div class="track sleep" id="h-sleep"></div></div>
-        <div class="dcard" id="h-nutri">
+<div class="dcard" id="h-nutri">
           <h3>Today's nutrition</h3><p class="t-note" id="h-nutri-note"></p>
           <div class="d-split"><div id="h-kcal"></div><div id="h-macros"></div></div>
           <h4>Vitamins and minerals</h4><div class="d-tiles" id="h-micros"></div>
           <div class="d-actions"><button type="button" id="h-log-food" class="l-link">+ Log food</button></div>
           <details id="h-targets"><summary>Edit my daily targets</summary><form id="h-target-form"></form></details>
         </div>
+        <div id="h-cards"><div class="track water" id="h-water"></div><div class="track sleep" id="h-sleep"></div></div>
+        <button type="button" id="h-focus"></button>
+        <div id="h-tiles"></div>
         </div>
         <div id="h-part-trends" class="hidden">
           <div class="hcard"><h3>Last 7 days</h3><p id="t-summary" class="t-note"></p><div id="t-bars"></div></div>
@@ -353,6 +356,7 @@
       <section id="view-food" class="view-panel hidden">
         <div id="f-switch" class="f-switch" role="group" aria-label="Food sections"><button type="button" data-fpart="journal" aria-pressed="true">Journal</button><button type="button" data-fpart="analysis" aria-pressed="false">Analysis</button></div>
         <div id="f-part-journal">
+        <div class="f-add-nav"><button type="button" id="f-back" class="l-link">‹ Back to Home</button><button type="button" id="f-show-journal" class="l-link">See today's journal</button></div>
         <div class="f-date"><button type="button" data-fday="-1" aria-label="Previous day">‹</button><strong id="f-date"></strong><button type="button" data-fday="1" aria-label="Next day">›</button></div>
         <div class="hcard">
           <h3>Add food</h3>
@@ -369,8 +373,8 @@
             <form id="f-manual-form"><input id="f-name" maxlength="80" placeholder="Food" aria-label="Food name" required><input id="f-kcal" type="number" min="0" max="5000" placeholder="Calories" aria-label="Calories" required><button class="f-btn">Add</button></form>
           </details>
         </div>
-        <div class="dcard"><h3>Day total</h3><p id="f-total"></p><div id="f-macros"></div><p class="t-note" id="f-note"></p><div class="d-tiles" id="f-micros"></div><p class="t-note">Photo figures are estimates. Percentages use general adult reference values, not personal targets.</p></div>
-        <div class="hcard"><h3>Journal</h3><ul id="f-log"></ul></div>
+        <div class="dcard" id="f-day"><h3>Day total</h3><p id="f-total"></p><div id="f-macros"></div><p class="t-note" id="f-note"></p><div class="d-tiles" id="f-micros"></div><p class="t-note">Photo figures are estimates. Percentages use general adult reference values, not personal targets.</p></div>
+        <div class="hcard" id="f-journal-card"><div class="f-log-head"><h3>Journal</h3><button type="button" id="f-edit" class="l-link" aria-pressed="false">Edit</button></div><ul id="f-log"></ul></div>
         </div>
         <div id="f-part-analysis" class="hidden">
           <div class="f-switch"><button type="button" data-frange="7" aria-pressed="true">Last 7 days</button><button type="button" data-frange="30" aria-pressed="false">Last 30 days</button></div>
@@ -1535,17 +1539,14 @@
       function renderFocus(today) {
         const list = habitsFor(new Date(), today);
         const done = list.filter(h => today[h.key]).length;
-        const next = list.find(h => !today[h.key]);
-        const todo = (state.users.me.weekly[getWeekKey(getMonday(new Date()))]?.todos || []).find(t => !t.done);
         const card = document.getElementById('h-focus');
         card.textContent = '';
         const bar = el('i');
         const fill = el('b');
         fill.style.width = `${done / list.length * 100}%`;
         bar.append(fill);
-        card.append(el('small', "Today's focus"), el('strong', next ? next.label : todo ? todo.text : 'All done. Rest well.'),
-          el('span', done ? `${done} of ${list.length} done` : 'A fresh start. Begin with one.'), bar);
-        card.onclick = () => switchView(next || !todo ? 'daily' : 'weekly');
+        card.append(el('strong', `${done} of ${list.length} done`), bar);
+        card.onclick = () => switchView('daily');
       }
 
       function renderTrends() {
@@ -2749,6 +2750,7 @@
         if (items.some(it => !it.byHand)) microTiles(micros, sumOf(items)); else micros.textContent = '';
         const log = document.getElementById('f-log');
         log.textContent = '';
+        document.getElementById('f-edit').classList.toggle('hidden', !entries.length);
         if (!entries.length) log.append(el('li', 'Nothing logged for this day.', 't-note'));
         ['Breakfast', 'Lunch', 'Dinner', 'Other'].forEach(meal => entries.filter(e => e.meal === meal).forEach(e => {
           const li = el('li');
@@ -2836,8 +2838,41 @@
         return canvas.toDataURL('image/jpeg', 0.8);
       }
 
+      function setJournalEditing(on) {
+        document.getElementById('f-log').classList.toggle('editing', on);
+        const button = document.getElementById('f-edit');
+        button.textContent = on ? 'Done' : 'Edit';
+        button.setAttribute('aria-pressed', String(on));
+      }
+
+      // Adding mode, reached from Home, shows only the ways to add food to today
+      function setFoodAdding(on) {
+        document.getElementById('view-food').classList.toggle('adding', on);
+        setJournalEditing(false);
+        if (!on) return;
+        foodDate = new Date(); foodDate.setHours(12, 0, 0, 0);
+        document.querySelector('[data-fpart="journal"]').click();
+        document.getElementById('f-manual').open = true;
+      }
+
+      // After saving from the Home shortcut, go back so the new totals are in view
+      function doneAdding() {
+        if (!document.getElementById('view-food').classList.contains('adding')) return;
+        setFoodAdding(false);
+        switchView('home');
+      }
+
       function bindFood() {
-        document.getElementById('h-log-food').addEventListener('click', () => switchView('food'));
+        document.getElementById('h-log-food').addEventListener('click', () => {
+          switchView('food');
+          setFoodAdding(true);
+          window.scrollTo(0, 0);
+          if (APPCHECK_SITE_KEY) getFoodModel().catch(err => console.error(err));
+        });
+        document.querySelector('[data-view="food"]').addEventListener('click', () => setFoodAdding(false));
+        document.getElementById('f-back').addEventListener('click', () => { setFoodAdding(false); switchView('home'); });
+        document.getElementById('f-show-journal').addEventListener('click', () => setFoodAdding(false));
+        document.getElementById('f-edit').addEventListener('click', () => setJournalEditing(!document.getElementById('f-log').classList.contains('editing')));
         document.getElementById('h-target-form').addEventListener('submit', e => {
           e.preventDefault();
           const data = new FormData(e.target);
@@ -2883,6 +2918,7 @@
           document.getElementById('f-preview').classList.add('hidden');
           renderDraft();
           showToast('Saved to your food journal');
+          doneAdding();
         });
         document.getElementById('f-manual-form').addEventListener('submit', e => {
           e.preventDefault();
@@ -2891,6 +2927,8 @@
           if (!name) return;
           addEntry([{ name, grams: 100, byHand: true, per100: { kcal } }]);
           e.target.reset();
+          showToast('Saved to your food journal');
+          doneAdding();
         });
       }
 

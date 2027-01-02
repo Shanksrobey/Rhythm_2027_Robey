@@ -2526,7 +2526,7 @@
       // ---- Food journal ----
       // Paste the reCAPTCHA Enterprise site key here to switch on photo analysis (it is not a secret)
       const APPCHECK_SITE_KEY = '6LemH1cuAAAAAFsoDngVv9mpZ7n4DcAPSPrSmMyz';
-      const FOOD_MODEL = 'gemini-4-hydrogen';
+      const FOOD_MODEL = 'gemini-3.5-flash-lite';
       // [field, label, unit, general adult daily reference]
       const MICROS = [['vitA', 'Vitamin A', 'mcg', 900], ['vitC', 'Vitamin C', 'mg', 90], ['vitD', 'Vitamin D', 'mcg', 20], ['vitB12', 'Vitamin B12', 'mcg', 2.4],
         ['folate', 'Folate', 'mcg', 400], ['calcium', 'Calcium', 'mg', 1300], ['iron', 'Iron', 'mg', 18], ['magnesium', 'Magnesium', 'mg', 420], ['potassium', 'Potassium', 'mg', 4700], ['zinc', 'Zinc', 'mg', 11]];
@@ -2691,8 +2691,8 @@
         const S = ai.Schema;
         const per100 = S.object({ properties: Object.fromEntries(NUTRIENTS.map(n => [n, S.number()])) });
         const schema = S.object({ properties: { items: S.array({ items: S.object({ properties: { name: S.string(), serving: S.string(), grams: S.number(), per100 } }) }) } });
-        foodModel = ai.getGenerativeModel(ai.getAI(app, { backend: new ai.GoogleAIBackend(), useLimitedUseAppCheckTokens: true }),
-          { model: FOOD_MODEL, generationConfig: { responseMimeType: 'application/json', responseSchema: schema, thinkingConfig: { thinkingLevel: ai.ThinkingLevel.LOW } } });
+        foodModel = ai.getGenerativeModel(ai.getAI(app, { backend: new ai.GoogleAIBackend() }),
+          { model: FOOD_MODEL, generationConfig: { responseMimeType: 'application/json', responseSchema: schema } });
         return foodModel;
       }
 
@@ -2703,18 +2703,29 @@
         if (!foodImage && !description) { status.textContent = 'Add a photo or a description first.'; return; }
         button.disabled = true;
         status.textContent = 'Looking at your food...';
+        const started = Date.now();
+        const seconds = () => Math.round((Date.now() - started) / 1000);
+        let step = 'Getting ready';
+        const ticker = setInterval(() => { status.textContent = `${step}... ${seconds()}s`; }, 1000);
+        // Never leave the button spinning: give up on a step after a set time
+        const within = (promise, limit) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`No answer after ${limit}s while ${step.toLowerCase()}.`)), limit * 1000))]);
         try {
           const prompt = `Identify each food or drink${foodImage ? ' in the photo' : ''}. Indian dishes are common. For each give: name; serving (your estimate in household units, e.g. "2 pieces"); grams (estimated edible weight); per100 (typical values per 100 g: kcal, protein g, carbs g, fat g, vitA mcg RAE, vitC mg, vitD mcg, vitB12 mcg, folate mcg, calcium mg, iron mg, magnesium mg, potassium mg, zinc mg). If there is no food, return an empty list.` + (description ? ` The person says: ${description}` : '');
-          const result = await (await getFoodModel()).generateContent(foodImage ? [prompt, { inlineData: { mimeType: 'image/jpeg', data: foodImage } }] : [prompt]);
+          const model = await within(getFoodModel(), 30);
+          step = 'Looking at your food';
+          const ready = seconds();
+          const result = await within(model.generateContent(foodImage ? [prompt, { inlineData: { mimeType: 'image/jpeg', data: foodImage } }] : [prompt]), 45);
           const number = v => Number.isFinite(Number(v)) ? Math.max(0, Number(v)) : 0;
           foodDraft = (JSON.parse(result.response.text()).items || []).slice(0, 20).map(it => ({
             name: String(it.name || 'Food').slice(0, 80), serving: String(it.serving || '').slice(0, 40), grams: Math.round(number(it.grams)),
             per100: Object.fromEntries(NUTRIENTS.map(n => [n, number(it.per100?.[n])]))
           }));
-          status.textContent = foodDraft.length ? '' : 'No food found. Try another photo or describe it.';
+          clearInterval(ticker);
+          status.textContent = foodDraft.length ? `Done in ${seconds()}s (${ready}s getting ready).` : 'No food found. Try another photo or describe it.';
           renderDraft();
         } catch (err) {
           console.error('Food analysis failed', err);
+          clearInterval(ticker);
           status.textContent = `Could not analyse that. ${String(err.message || err).slice(0, 180)}`;
         }
         button.disabled = false;

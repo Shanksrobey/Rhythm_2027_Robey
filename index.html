@@ -112,6 +112,17 @@
     #a-micros small { grid-column:1/-1; font-size:12px; color:#6F7C73; }
     #a-micros .low em { background:#F9E0D6; color:#8A3517; } #a-micros .low u { background:#C4572F; }
     #a-micros .mid em { background:#FBEFD0; color:#72520A; } #a-micros .mid u { background:#D39B2A; }
+    #view-labs .hcard { margin-bottom:12px; }
+    #view-labs input:not([type=file]) { border:1px solid #E7DCCB; border-radius:10px; padding:8px; font-size:16px; background:#FCFAF5; min-width:0; width:100%; }
+    .l-link { display:inline-block; padding:10px 8px; color:#2F6B55; font-weight:600; font-size:14px; }
+    #l-rows li { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:10px 0; border-top:1px solid #EFE7D8; }
+    #l-rows .l-name { grid-column:1/4; } #l-rows .ms-del { grid-column:4; grid-row:1; }
+    #l-summary { font-size:14px; }
+    #l-markers li { display:grid; grid-template-columns:1fr auto; gap:2px 8px; padding:10px 0; border-top:1px solid #EFE7D8; overflow-wrap:anywhere; }
+    #l-markers strong, #l-markers small { grid-column:1/-1; } #l-markers small { font-size:12px; color:#6F7C73; }
+    #l-markers em { font-style:normal; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; background:#DDEBE4; color:#1F4A3A; align-self:start; }
+    #l-markers .low em, #l-markers .high em { background:#F9E0D6; color:#8A3517; } #l-markers .none em { background:#F1ECDF; color:#5B655F; }
+    #l-reports li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid #EFE7D8; font-size:14px; overflow-wrap:anywhere; } #l-reports strong, #l-reports span { display:block; }
     /* Mobile PWA safe-area & standalone polish */
     body {
       padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
@@ -264,7 +275,7 @@
     <!-- Main Dynamic Views -->
     <main class="flex-1">
       <div id="progress-switch" class="hidden" role="group" aria-label="Progress range">
-        <button type="button" data-go="weekly">Week</button><button type="button" data-go="monthly">Month</button><button type="button" data-go="health">Health</button>
+        <button type="button" data-go="weekly">Week</button><button type="button" data-go="monthly">Month</button><button type="button" data-go="health">Wellness</button>
       </div>
 
       <!-- ==================== DAILY VIEW ==================== -->
@@ -282,6 +293,24 @@
           <div class="hcard"><h3>Last 7 days</h3><p id="t-summary" class="t-note"></p><div id="t-bars"></div></div>
           <div class="hcard"><h3>Habit by habit</h3><ul id="t-habits"></ul><p class="t-note">Filled: done. Outline: not done. Dash: not counted.</p></div>
         </div>
+      </section>
+
+      <section id="view-labs" class="view-panel hidden">
+        <div class="hcard">
+          <h3>Add a blood report</h3>
+          <label class="f-photo">📄 Choose a PDF or photo<input id="l-file" type="file" accept="application/pdf,image/*" class="sr-only"></label>
+          <p id="l-status" class="t-note" role="status">PDFs are read on this device. Nothing is sent to an AI service.</p>
+          <div id="l-review" class="hidden">
+            <label class="f-field">Test date <input id="l-date" type="date"></label>
+            <p class="t-note">Check every value and range against your report before saving.</p>
+            <ul id="l-rows"></ul>
+            <button type="button" id="l-add-row" class="l-link">+ Add a marker by hand</button>
+            <button type="button" id="l-save" class="f-btn">Save report</button>
+            <button type="button" id="l-cancel" class="l-link">Cancel</button>
+          </div>
+        </div>
+        <div class="hcard"><h3>Latest results</h3><p id="l-summary"></p><ul id="l-markers"></ul><p class="t-note">Flags compare each value with the range printed by your lab. This is not a diagnosis: please take anything outside range to a doctor.</p></div>
+        <div class="hcard"><h3>Saved reports</h3><ul id="l-reports"></ul></div>
       </section>
 
       <section id="view-food" class="view-panel hidden">
@@ -1010,7 +1039,7 @@
       <button type="button" id="gate-signin" class="btn">Sign in with Google</button>
     </div>
   </div>
-  <nav class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 px-2 pt-1.5" aria-label="Main menu"><div class="max-w-md mx-auto grid gap-1" style="grid-template-columns:repeat(6,minmax(0,1fr))"><button type="button" data-view="home" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Home</span></button><button type="button" data-view="daily" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Today</span></button><button type="button" id="add-btn" aria-label="Quick add">+</button><button type="button" data-view="food" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v6a2 2 0 004 0V3M8 3v18M18 3c-3 1-4 4-4 8h4m0-8v18"/></svg><span>Food</span></button><button type="button" data-view="weekly" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V11m7 9V4m7 16v-6"/></svg><span>Progress</span></button><button type="button" data-view="us" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 100-6 3 3 0 000 6zm-6 9a6 6 0 0112 0m1-9a3 3 0 000-6m2 15a6 6 0 00-3-5"/></svg><span>Us</span></button></div></nav>
+  <nav class="mobile-bottom-nav fixed bottom-0 inset-x-0 z-40 px-2 pt-1.5" aria-label="Main menu"><div class="max-w-md mx-auto grid gap-1" style="grid-template-columns:repeat(7,minmax(0,1fr))"><button type="button" data-view="home" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span>Home</span></button><button type="button" data-view="daily" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Today</span></button><button type="button" data-view="labs" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2-6 4 12 2-6h6"/></svg><span>Health</span></button><button type="button" id="add-btn" aria-label="Quick add">+</button><button type="button" data-view="food" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3v6a2 2 0 004 0V3M8 3v18M18 3c-3 1-4 4-4 8h4m0-8v18"/></svg><span>Food</span></button><button type="button" data-view="weekly" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 20V11m7 9V4m7 16v-6"/></svg><span>Progress</span></button><button type="button" data-view="us" class="nav-tab tap-target flex flex-col items-center justify-center rounded-xl py-1 text-[11px] font-medium" role="tab"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 100-6 3 3 0 000 6zm-6 9a6 6 0 0112 0m1-9a3 3 0 000-6m2 15a6 6 0 00-3-5"/></svg><span>Us</span></button></div></nav>
 
   <!-- Custom Reset Confirmation Modal -->
   <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slateink-900/40 backdrop-blur-[2px] p-4">
@@ -2040,6 +2069,7 @@
         bindEvents();
         bindTodos();
         bindFood();
+        bindLabs();
         document.querySelectorAll('#h-switch button').forEach(btn => btn.addEventListener('click', () => {
           document.querySelectorAll('#h-switch button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
           ['today', 'trends'].forEach(part => document.getElementById(`h-part-${part}`).classList.toggle('hidden', part !== btn.dataset.part));
@@ -2474,6 +2504,7 @@
           modal.classList.remove('flex');
         });
         document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+          labReports().forEach(deleteReportFile);
           Object.values(state.users.me).forEach(group => Object.values(group).forEach(rec => Object.keys(rec).forEach(f => {
             const v = rec[f];
             rec[f] = Array.isArray(v) ? [] : f === 'meals' ? { breakfast: false, lunch: false, dinner: false } : typeof v === 'string' ? '' : typeof v === 'number' ? 0 : false;
@@ -2742,12 +2773,256 @@
         });
       }
 
+      // ---- Blood reports ----
+      const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+      const CHUNK = 700000, MAX_FILE = 3 * 1024 * 1024;
+      // [name, other spellings, what it is]
+      const MARKERS = [
+        ['Haemoglobin', 'hemoglobin|haemoglobin|\\bhb\\b', 'carries oxygen in your blood'],
+        ['HbA1c', 'hba1c|glycated h(a?)emoglobin|glycosylated h(a?)emoglobin', 'average blood sugar over about 3 months'],
+        ['MCH', 'mean corpuscular h(a?)emoglobin(?! conc)|\\bmch\\b', 'haemoglobin per red cell'],
+        ['MCHC', 'mean corpuscular h(a?)emoglobin conc\\w*|\\bmchc\\b', 'haemoglobin concentration in red cells'],
+        ['MCV', 'mean corpuscular volume|\\bmcv\\b', 'red cell size'],
+        ['RBC count', '\\brbc\\b( count)?|red blood cell( count)?', 'red blood cells'],
+        ['WBC count', '\\bwbc\\b( count)?|total leu[ck]ocyte count|\\btlc\\b|white blood cell( count)?', 'infection-fighting cells'],
+        ['Platelets', 'platelet( count)?', 'help blood clot'],
+        ['Fasting glucose', 'fasting (blood )?(glucose|sugar)|(glucose|sugar),? fasting|\\bfbs\\b', 'blood sugar after fasting'],
+        ['Total cholesterol', 'total cholesterol|cholesterol,? total', 'all cholesterol together'],
+        ['HDL cholesterol', '(?<!non[- ])\\bhdl\\b( cholesterol)?', 'the helpful cholesterol'],
+        ['LDL cholesterol', '(?<!v)\\bldl\\b( cholesterol)?', 'can build up in arteries'],
+        ['Triglycerides', 'triglycerides?', 'a fat carried in the blood'],
+        ['Vitamin D', 'vitamin[- ]?d(3)?( total)?', 'bones and immunity'],
+        ['Vitamin B12', 'vitamin[- ]?b[- ]?12|cobalamin', 'nerves and blood cells'],
+        ['Ferritin', 'ferritin', 'stored iron'],
+        ['Iron', '(serum )?\\biron\\b(?! binding)', 'iron in the blood'],
+        ['TSH', '\\btsh\\b|thyroid stimulating hormone', 'thyroid control signal'],
+        ['Creatinine', 'creatinine', 'kidney function'],
+        ['Urea', '(blood )?urea(?! nitrogen)', 'kidney function'],
+        ['Uric acid', 'uric acid', 'high levels are linked to gout'],
+        ['ALT (SGPT)', '\\balt\\b|sgpt|alanine amino\\s?transferase', 'liver enzyme'],
+        ['AST (SGOT)', '\\bast\\b|sgot|aspartate amino\\s?transferase', 'liver enzyme'],
+        ['Bilirubin, total', 'total bilirubin|bilirubin,? total', 'liver and red cell breakdown'],
+        ['Calcium', '(serum )?calcium', 'bones, muscles and nerves'],
+        ['Sodium', 'sodium', 'fluid balance'],
+        ['Potassium', 'potassium', 'heart and muscle function']
+      ];
+      let labDraft = null;
+
+      const labReports = () => getUserData().monthly.health?.reports || [];
+      const number = t => Number(String(t).replace(/[<>,]/g, ''));
+      const parseDateKey = key => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+
+      function findMarker(name) {
+        // The longest match wins, so "glycated haemoglobin" is not read as plain haemoglobin
+        let best = null, length = 0;
+        MARKERS.forEach(m => { const hit = name.match(new RegExp(m[1], 'i')); if (hit && hit[0].length > length) { best = m; length = hit[0].length; } });
+        return best;
+      }
+
+      function parseReportLine(line) {
+        let text = line.replace(/\([^)]*\)/g, ' ').replace(/25[- ]?(oh|hydroxy)[- ]?/ig, ' ').replace(/3rd generation/ig, ' ').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim();
+        if (/^(age|date|page|patient|name|sex|gender|phone|mobile|id|ref|collected|received|reported|sample|address)\b/i.test(text)) return null;
+        let low = null, high = null;
+        const between = text.match(/(\d[\d,]*(?:\.\d+)?)\s*(?:-|\bto\b)\s*(\d[\d,]*(?:\.\d+)?)(?![\d-])/);
+        const below = text.match(/(?:<=?|\bup ?to\b|\bless than\b)\s*(\d[\d,]*(?:\.\d+)?)/i);
+        const above = text.match(/(?:>=?|\bmore than\b|\bgreater than\b)\s*(\d[\d,]*(?:\.\d+)?)/i);
+        let range = between || below || above;
+        if (between) { low = number(between[1]); high = number(between[2]); }
+        else if (below) high = number(below[1]);
+        else if (above) low = number(above[1]);
+        const rest = range ? `${text.slice(0, range.index)} ${text.slice(range.index + range[0].length)}` : text;
+        const value = rest.match(/(?:^|[\s:])(\d[\d,]*(?:\.\d+)?)(?=\s|$|\*)/);
+        if (!value) return null;
+        const label = rest.slice(0, value.index).replace(/[:.\-*\s]+$/, '').trim();
+        if (!/[a-z]{2}/i.test(label) || label.length > 60) return null;
+        const known = findMarker(label);
+        if (!range && !known) return null;
+        const unit = rest.slice(value.index + value[0].length).split(/\s+/).find(w => w && !/^(h|l|high|low|\*+)$/i.test(w) && /[a-z%\/µ]/i.test(w) && w.length <= 14) || '';
+        return { name: known ? known[0] : label, value: number(value[1]), unit, low, high };
+      }
+
+      async function readPdf(file) {
+        const pdfjs = await import(PDFJS + 'pdf.min.mjs');
+        pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+        const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+        const lines = [];
+        for (let n = 1; n <= pdf.numPages; n++) {
+          const content = await (await pdf.getPage(n)).getTextContent();
+          const rows = [];
+          content.items.filter(i => i.str.trim()).forEach(i => {
+            const x = i.transform[4], y = i.transform[5];
+            let row = rows.find(r => Math.abs(r.y - y) < 3);
+            if (!row) rows.push(row = { y, parts: [] });
+            row.parts.push({ x, str: i.str });
+          });
+          rows.sort((a, b) => b.y - a.y).forEach(r => lines.push(r.parts.sort((a, b) => a.x - b.x).map(p => p.str).join(' ')));
+        }
+        return lines;
+      }
+
+      const toDataUrl = blob => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
+
+      function reportStatus(text) { document.getElementById('l-status').textContent = text; }
+
+      async function chooseReport(file) {
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        try {
+          const data = isPdf ? await toDataUrl(file) : await readPhoto(file);
+          if (data.length > MAX_FILE * 4 / 3 + 100) { reportStatus('That file is over 3 MB. Ask the lab for a smaller PDF, or take a photo of it.'); return; }
+          labDraft = { data, fileName: file.name.slice(0, 80), rows: [] };
+          if (isPdf) {
+            reportStatus('Reading your report...');
+            try {
+              const seen = new Set();
+              (await readPdf(file)).map(parseReportLine).filter(Boolean).forEach(row => {
+                if (!seen.has(row.name.toLowerCase())) { seen.add(row.name.toLowerCase()); labDraft.rows.push(row); }
+              });
+              reportStatus(labDraft.rows.length ? `Found ${labDraft.rows.length} markers. The reader can miss or misread lines.` : 'Could not read any values. This may be a scan: add them by hand.');
+            } catch (err) {
+              console.error(err);
+              reportStatus('Could not read this PDF. You can still add values by hand and save the file.');
+            }
+          } else reportStatus('Photos are stored but not read. Add the values by hand, or upload the PDF instead.');
+          document.getElementById('l-date').value = formatDateKey(new Date());
+          renderLabDraft();
+        } catch (err) {
+          console.error(err);
+          reportStatus('Could not open that file.');
+        }
+      }
+
+      function renderLabDraft() {
+        document.getElementById('l-review').classList.toggle('hidden', !labDraft);
+        const list = document.getElementById('l-rows');
+        list.textContent = '';
+        (labDraft?.rows || []).forEach((row, i) => {
+          const li = el('li');
+          [['name', 'Marker'], ['value', 'Value'], ['unit', 'Unit'], ['low', 'Lowest normal'], ['high', 'Highest normal']].forEach(([key, label]) => {
+            const input = el('input', '', `l-${key}`);
+            input.placeholder = label; input.setAttribute('aria-label', label);
+            if (!['name', 'unit'].includes(key)) { input.type = 'number'; input.step = 'any'; }
+            input.value = row[key] ?? '';
+            input.addEventListener('input', () => { row[key] = ['name', 'unit'].includes(key) ? input.value : input.value === '' ? null : Number(input.value); });
+            li.append(input);
+          });
+          const remove = el('button', '×', 'ms-del');
+          remove.type = 'button'; remove.setAttribute('aria-label', 'Remove marker');
+          remove.addEventListener('click', () => { labDraft.rows.splice(i, 1); renderLabDraft(); });
+          li.append(remove);
+          list.append(li);
+        });
+      }
+
+      function saveReport() {
+        const date = document.getElementById('l-date').value;
+        if (!date) { reportStatus('Add the test date first.'); return; }
+        const rows = labDraft.rows.filter(r => r.name.trim() && Number.isFinite(r.value)).map(r => ({ name: r.name.trim(), value: r.value, unit: r.unit || '', low: r.low ?? null, high: r.high ?? null }));
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        let parts = 0;
+        if (db && me) {
+          for (; parts * CHUNK < labDraft.data.length; parts++) {
+            fb.setDoc(fb.doc(db, 'users', me.uid, 'records', `file|${id}|${parts}`), { data: labDraft.data.slice(parts * CHUNK, (parts + 1) * CHUNK) })
+              .catch(err => { console.error(err); showToast('The file could not be saved to your account'); });
+          }
+        }
+        getUserData().monthly.health = { reports: [...labReports(), { id, date, fileName: labDraft.fileName, parts, markers: rows }] };
+        saveState();
+        labDraft = null;
+        renderLabDraft();
+        renderLabs();
+        reportStatus(parts ? 'Report saved.' : 'Values saved. Sign in to store the file too.');
+      }
+
+      function deleteReportFile(report) {
+        if (!db || !me) return;
+        for (let i = 0; i < report.parts; i++) fb.deleteDoc(fb.doc(db, 'users', me.uid, 'records', `file|${report.id}|${i}`)).catch(err => console.error(err));
+      }
+
+      async function downloadReport(report) {
+        try {
+          let data = '';
+          for (let i = 0; i < report.parts; i++) data += (await fb.getDoc(fb.doc(db, 'users', me.uid, 'records', `file|${report.id}|${i}`))).data().data;
+          const url = URL.createObjectURL(await (await fetch(data)).blob());
+          const a = el('a');
+          a.href = url; a.download = report.fileName || 'blood-report';
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (err) {
+          console.error(err);
+          reportStatus('Could not open the file. Check your connection and try again.');
+        }
+      }
+
+      const markerState = m => m.low !== null && m.value < m.low ? 'low' : m.high !== null && m.value > m.high ? 'high' : m.low === null && m.high === null ? 'none' : 'ok';
+
+      function renderLabs() {
+        const reports = [...labReports()].sort((a, b) => b.date.localeCompare(a.date));
+        const latest = reports[0];
+        const summary = document.getElementById('l-summary');
+        const list = document.getElementById('l-markers');
+        const saved = document.getElementById('l-reports');
+        list.textContent = ''; saved.textContent = '';
+        const nice = key => parseDateKey(key).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        if (!latest) {
+          summary.textContent = 'No reports yet. Add your first one above.';
+          saved.append(el('li', 'Nothing saved yet.', 't-note'));
+          return;
+        }
+        const outside = latest.markers.filter(m => ['low', 'high'].includes(markerState(m)));
+        const next = parseDateKey(latest.date); next.setMonth(next.getMonth() + 3);
+        summary.textContent = `${nice(latest.date)}: ${latest.markers.length} markers, ${outside.length} outside the lab range. Next check around ${nice(formatDateKey(next))}.`;
+        const order = { high: 0, low: 0, none: 1, ok: 2 };
+        [...latest.markers].sort((a, b) => order[markerState(a)] - order[markerState(b)]).forEach(m => {
+          const state_ = markerState(m);
+          const li = el('li', '', state_);
+          const range = m.low !== null && m.high !== null ? `${m.low} to ${m.high}` : m.high !== null ? `up to ${m.high}` : m.low !== null ? `at least ${m.low}` : '';
+          const known = findMarker(m.name);
+          const history = reports.slice(1, 4).reverse().map(r => r.markers.find(x => x.name.toLowerCase() === m.name.toLowerCase() && x.unit === m.unit)).filter(Boolean);
+          li.append(el('span', m.name), el('em', { low: 'Low', high: 'High', ok: 'In range', none: 'No range' }[state_]),
+            el('strong', `${m.value} ${m.unit}`), el('small', [range && `Lab range ${range}`, known && `About: ${known[2]}`].filter(Boolean).join(' · ')));
+          if (history.length) li.append(el('small', `Trend: ${[...history, m].map(x => x.value).join(' → ')}`));
+          list.append(li);
+        });
+        reports.forEach(r => {
+          const li = el('li');
+          const text = el('div');
+          text.append(el('strong', nice(r.date)), el('span', `${r.markers.length} markers · ${r.fileName}`, 't-note'));
+          const buttons = el('div');
+          if (r.parts) {
+            const get = el('button', 'File', 'l-link'); get.type = 'button';
+            get.setAttribute('aria-label', `Download report of ${nice(r.date)}`);
+            get.addEventListener('click', () => downloadReport(r));
+            buttons.append(get);
+          }
+          const del = el('button', '×', 'ms-del'); del.type = 'button';
+          del.setAttribute('aria-label', `Delete report of ${nice(r.date)}`);
+          del.addEventListener('click', () => {
+            if (!confirm('Delete this report and its file?')) return;
+            deleteReportFile(r);
+            getUserData().monthly.health = { reports: labReports().filter(x => x.id !== r.id) };
+            saveState();
+            renderLabs();
+          });
+          buttons.append(del);
+          li.append(text, buttons);
+          saved.append(li);
+        });
+      }
+
+      function bindLabs() {
+        document.getElementById('l-file').addEventListener('change', e => { const file = e.target.files[0]; if (file) chooseReport(file); e.target.value = ''; });
+        document.getElementById('l-add-row').addEventListener('click', () => { labDraft.rows.push({ name: '', value: null, unit: '', low: null, high: null }); renderLabDraft(); });
+        document.getElementById('l-save').addEventListener('click', saveReport);
+        document.getElementById('l-cancel').addEventListener('click', () => { labDraft = null; renderLabDraft(); reportStatus('Cancelled. Nothing was saved.'); });
+      }
+
       function renderActiveView() {
         if (currentView === 'home') renderHomeView();
         if (currentView === 'settings') renderSettingsView();
         if (currentView === 'us') { renderPartnerBox(); renderPartnerCard(); }
         if (currentView === 'daily') renderDailyView();
         if (currentView === 'food') renderFoodView();
+        if (currentView === 'labs') renderLabs();
         if (currentView === 'weekly') renderWeeklyView();
         if (currentView === 'monthly') renderMonthlyView();
         if (currentView === 'health') renderHealthView();
@@ -2770,6 +3045,7 @@
         document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
         document.getElementById('view-us').classList.toggle('hidden', view !== 'us');
         document.getElementById('view-food').classList.toggle('hidden', view !== 'food');
+        document.getElementById('view-labs').classList.toggle('hidden', view !== 'labs');
         document.getElementById('progress-switch').classList.toggle('hidden', !['weekly', 'monthly', 'health'].includes(view));
         document.querySelectorAll('#progress-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === view));
         document.getElementById('greet-row').classList.toggle('compact', view !== 'home');
